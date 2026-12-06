@@ -1,0 +1,27 @@
+CHANGELOG.md
+  s_ecd5f2e3953a16::t_ea51ffccfe2e40 6-25
+index.html
+  s_ecd5f2e3953a16::t_266b9795fa3e26 1394
+package-lock.json
+  s_ecd5f2e3953a16::t_7dcc257da90aaa 3,9
+package.json
+  s_ecd5f2e3953a16::t_564d3b50e52013 18
+version.json
+  s_ecd5f2e3953a16::t_2b0fd7ace711a1 2-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "55c8d4eec779a2850f35af9852d6361135861bd3",
+  "prompts": {},
+  "sessions": {
+    "s_ecd5f2e3953a16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea728a32-14a0-4143-bc08-0cae5ceddd84",
+        "model": "unknown"
+      },
+      "human_author": "Vit129 <vitosk129@gmail.com>"
+    }
+  }
+}
