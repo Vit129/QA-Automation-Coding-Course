@@ -402,7 +402,7 @@ function renderResults(timeUp) {
 // Per-domain/chapter score so a learner can see which area to study next.
 function renderDomainBreakdown(results) {
   const domains = (EXAM_STATE.mcqBank && EXAM_STATE.mcqBank.domains) || window.McqLogic.DEFAULT_DOMAINS;
-  const prefix = EXAM_STATE.mcqBank && EXAM_STATE.mcqBank.id === 'istqb-ctsec' ? 'Chapter' : 'Domain';
+  const prefix = isIstqbBank(EXAM_STATE.mcqBank) ? 'Chapter' : 'Domain';
   const rows = Object.keys(domains).map(d => {
     const inDomain = results.filter(r => r.question.domain === Number(d));
     if (inDomain.length === 0) return '';
@@ -435,7 +435,7 @@ function renderCodeResult(r, idx) {
 // learning is, including why the most tempting wrong choice is wrong.
 function renderMcqResult(r, idx) {
   const q = r.question;
-  const prefix = EXAM_STATE.mcqBank && EXAM_STATE.mcqBank.id === 'istqb-ctsec' ? 'Chapter' : 'Domain';
+  const prefix = isIstqbBank(EXAM_STATE.mcqBank) ? 'Chapter' : 'Domain';
   const statusClass = r.passed ? 'exam-result-pass' : 'exam-result-fail';
   const statusLabel = r.passed ? '✓ ถูกต้อง' : '✗ ไม่ถูกต้อง';
   const list = (indices) => indices.length === 0
