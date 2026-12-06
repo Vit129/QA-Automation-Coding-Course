@@ -1,6 +1,6 @@
 {
-  "version": 10,
-  "tag": "v0.15.1",
-  "updated": "2026-10-25",
-  "summary": "Harden AppSec & Cyber Defense track with HMAC-SHA256 signature verification, timingSafeEqual comparison, legacy learner progress migration, and behavioral attack-payload validators"
+  "version": 11,
+  "tag": "v0.16.0",
+  "updated": "2026-12-06",
+  "summary": "Merge visual regression testing into Playwright track (Phase 1) ([#26](https://github.com/Vit129/QA-Automation-Coding-Course/pull/26)) ([`2f80082`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/2f80082dfa8ac4119e5c6e09a119a23fc8098875))"
 }
