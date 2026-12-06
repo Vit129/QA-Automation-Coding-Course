@@ -1,0 +1,53 @@
+Security-QA-Manual/index.html
+  s_ecd5f2e3953a16::t_2fad867c763bb2 1-136
+README.md
+  s_ecd5f2e3953a16::t_716c96298f9324 14
+index.html
+  s_ecd5f2e3953a16::t_716c96298f9324 1081-1103,1208,1224
+  s_ecd5f2e3953a16::t_bd30278bc63ea3 856,896
+Security-QA-Manual/engine.js
+  s_ecd5f2e3953a16::t_278ede865c2d20 1-448
+Security-QA-Manual/editor-enhancements.js
+  s_ecd5f2e3953a16::t_278ede865c2d20 1-143
+Security-QA-Manual/editor-highlight.js
+  s_ecd5f2e3953a16::t_278ede865c2d20 1-143
+shared/sync-engine.sh
+  s_ecd5f2e3953a16::t_716c96298f9324 11
+Security-QA-Manual/README.md
+  s_ecd5f2e3953a16::t_4a9f580b9819ad 1-21
+scripts/build.mjs
+  s_ecd5f2e3953a16::t_716c96298f9324 9
+exam/index.html
+  s_ecd5f2e3953a16::t_716c96298f9324 306
+Security-QA-Manual/course.js
+  s_ecd5f2e3953a16::t_34044cfcc09e33 327
+  s_ecd5f2e3953a16::t_f5b53e1cb6482a 647
+  s_ecd5f2e3953a16::t_abdb5f5474d97c 1-326,329-596,598-646,648-722
+  s_ecd5f2e3953a16::t_03edc2f053790b 328,597
+Security-QA-Manual/gamification.js
+  s_ecd5f2e3953a16::t_278ede865c2d20 1-65
+tests/selftest.mjs
+  s_ecd5f2e3953a16::t_716c96298f9324 31
+Security-QA-Manual/editor-autocomplete.js
+  s_ecd5f2e3953a16::t_278ede865c2d20 1-255
+Security-QA-Manual/style.css
+  s_ecd5f2e3953a16::t_2fad867c763bb2 1-880
+ARCHITECTURE.md
+  s_ecd5f2e3953a16::t_716c96298f9324 39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "01f9a7d87f9a083fe370efd9a7f429bc8cf6ebf4",
+  "prompts": {},
+  "sessions": {
+    "s_ecd5f2e3953a16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea728a32-14a0-4143-bc08-0cae5ceddd84",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <vitosk129@gmail.com>"
+    }
+  }
+}
