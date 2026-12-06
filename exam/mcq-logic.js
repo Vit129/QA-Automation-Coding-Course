@@ -1,13 +1,15 @@
 // Pure logic for the multiple-choice (MCQ) exam mode: no DOM, no storage, no clock.
 // exam-engine.js (UI) calls these; tests/test-mcq-exam.mjs loads this file in a bare vm.
 //
+// A bank object looks like:
+//   { id, title, domains: { [n]: { name, weight } }, questions: [...] }
 // A bank question looks like:
-//   { id, domain: 1..5, objective: '1.2', type: 'single'|'multi',
+//   { id, domain: number, objective: '1.2' | 'AS-5.2.2', type: 'single'|'multi',
 //     stem, choices: [string, ...], answer: [index, ...], explanation }
 // `answer` always lists the correct choice indices (one for 'single', 2+ for 'multi').
 
 (function (root) {
-  // CompTIA Security+ SY0-701 exam weighting per domain (percent of scored questions).
+  // Default CompTIA Security+ SY0-701 exam weighting per domain (percent of scored questions).
   const DOMAIN_WEIGHTS = { 1: 12, 2: 22, 3: 18, 4: 28, 5: 20 };
 
   const DOMAIN_NAMES = {
@@ -17,6 +19,17 @@
     4: 'Security Operations',
     5: 'Security Program Management & Oversight',
   };
+
+  const DEFAULT_DOMAINS = Object.fromEntries(
+    Object.keys(DOMAIN_WEIGHTS).map((d) => [d, { name: DOMAIN_NAMES[d], weight: DOMAIN_WEIGHTS[d] }])
+  );
+
+  function resolveDomains(domains) {
+    if (domains && typeof domains === 'object' && Object.keys(domains).length > 0) {
+      return domains;
+    }
+    return DEFAULT_DOMAINS;
+  }
 
   function shuffle(arr, rand) {
     const r = rand || Math.random;
@@ -29,19 +42,20 @@
   }
 
   // How many questions to draw from each domain for an exam of `count` questions:
-  // proportional to DOMAIN_WEIGHTS (largest-remainder rounding), capped by what the bank
+  // proportional to domain weights (largest-remainder rounding), capped by what the bank
   // actually has per domain; any shortfall is refilled from domains that still have spare.
-  function allocateByDomain(count, availableByDomain) {
-    const domains = Object.keys(DOMAIN_WEIGHTS).map(Number);
-    const totalAvailable = domains.reduce((s, d) => s + (availableByDomain[d] || 0), 0);
+  function allocateByDomain(count, availableByDomain, domains) {
+    const doms = resolveDomains(domains);
+    const domainIds = Object.keys(doms).map(Number).sort((a, b) => a - b);
+    const totalAvailable = domainIds.reduce((s, d) => s + (availableByDomain[d] || 0), 0);
     const target = Math.min(count, totalAvailable);
-    const totalWeight = domains.reduce((s, d) => s + DOMAIN_WEIGHTS[d], 0);
+    const totalWeight = domainIds.reduce((s, d) => s + doms[d].weight, 0);
 
     const alloc = {};
     const fractions = [];
     let assigned = 0;
-    for (const d of domains) {
-      const exact = (target * DOMAIN_WEIGHTS[d]) / totalWeight;
+    for (const d of domainIds) {
+      const exact = (target * doms[d].weight) / totalWeight;
       const base = Math.min(Math.floor(exact), availableByDomain[d] || 0);
       alloc[d] = base;
       assigned += base;
@@ -70,13 +84,17 @@
   // Draw an exam: domain-weighted sample, then shuffle the question order. Each drawn
   // question gets a fresh `order` (a permutation of choice indices) so options appear in a
   // different position every attempt; grading still works on the original indices.
-  function buildMcqExam(bank, count, rand) {
-    const byDomain = {};
-    for (const q of bank) (byDomain[q.domain] = byDomain[q.domain] || []).push(q);
-    const available = {};
-    for (const d of Object.keys(DOMAIN_WEIGHTS)) available[d] = (byDomain[d] || []).length;
+  function buildMcqExam(bankOrQuestions, count, rand, domains) {
+    const isArray = Array.isArray(bankOrQuestions);
+    const questions = isArray ? bankOrQuestions : (bankOrQuestions && bankOrQuestions.questions) || [];
+    const doms = resolveDomains(domains || (!isArray && bankOrQuestions ? bankOrQuestions.domains : null));
 
-    const alloc = allocateByDomain(count, available);
+    const byDomain = {};
+    for (const q of questions) (byDomain[q.domain] = byDomain[q.domain] || []).push(q);
+    const available = {};
+    for (const d of Object.keys(doms)) available[d] = (byDomain[d] || []).length;
+
+    const alloc = allocateByDomain(count, available, doms);
     const picked = [];
     for (const d of Object.keys(alloc)) {
       picked.push(...shuffle(byDomain[d] || [], rand).slice(0, alloc[d]));
@@ -96,17 +114,22 @@
   }
 
   // Structural problems in a bank; an empty array means the bank is well-formed.
-  function validateBank(bank) {
+  function validateBank(bankOrQuestions, domains) {
+    const isArray = Array.isArray(bankOrQuestions);
+    const questions = isArray ? bankOrQuestions : (bankOrQuestions && bankOrQuestions.questions) || [];
+    const doms = resolveDomains(domains || (!isArray && bankOrQuestions ? bankOrQuestions.domains : null));
+
     const problems = [];
     const seen = new Set();
-    for (const q of bank) {
+    for (const q of questions) {
       const tag = q && q.id ? q.id : '(no id)';
       if (!q || !q.id) problems.push(`${tag}: missing id`);
       else if (seen.has(q.id)) problems.push(`${tag}: duplicate id`);
       else seen.add(q.id);
-      if (!DOMAIN_WEIGHTS[q.domain]) problems.push(`${tag}: domain must be 1-5`);
-      if (!/^[1-5]\.\d+$/.test(q.objective || '')) problems.push(`${tag}: objective must look like "2.4"`);
-      else if (Number(q.objective.split('.')[0]) !== q.domain) problems.push(`${tag}: objective ${q.objective} does not belong to domain ${q.domain}`);
+      if (!doms[q.domain]) problems.push(`${tag}: invalid domain ${q.domain}`);
+      const objMatch = /^(?:AS-)?(\d+)(?:\.\d+)+$/.exec(q.objective || '');
+      if (!objMatch) problems.push(`${tag}: objective must look like "2.4" or "AS-5.2.2"`);
+      else if (Number(objMatch[1]) !== q.domain) problems.push(`${tag}: objective ${q.objective} does not belong to domain ${q.domain}`);
       if (q.type !== 'single' && q.type !== 'multi') problems.push(`${tag}: type must be single or multi`);
       if (!q.stem || !q.stem.trim()) problems.push(`${tag}: empty stem`);
       if (!Array.isArray(q.choices) || q.choices.length < 4) problems.push(`${tag}: needs at least 4 choices`);
@@ -126,12 +149,12 @@
         problems.push(`${tag}: multi stem must say how many to choose (e.g. "เลือก 2 ข้อ")`);
       }
     }
-    for (const d of Object.keys(DOMAIN_WEIGHTS)) {
-      if (!bank.some((q) => q.domain === Number(d))) problems.push(`domain ${d} has no questions`);
+    for (const d of Object.keys(doms)) {
+      if (!questions.some((q) => q.domain === Number(d))) problems.push(`domain ${d} has no questions`);
     }
     return problems;
   }
 
-  const api = { DOMAIN_WEIGHTS, DOMAIN_NAMES, shuffle, allocateByDomain, buildMcqExam, gradeMcq, validateBank };
+  const api = { DOMAIN_WEIGHTS, DOMAIN_NAMES, DEFAULT_DOMAINS, shuffle, allocateByDomain, buildMcqExam, gradeMcq, validateBank };
   root.McqLogic = api;
 })(typeof window !== 'undefined' ? window : globalThis);

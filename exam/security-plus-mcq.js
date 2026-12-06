@@ -10,6 +10,15 @@ window.MCQ_BANKS = window.MCQ_BANKS || {};
 window.MCQ_BANKS['security-plus'] = {
   id: 'security-plus',
   title: 'CompTIA Security+ (SY0-701) — ข้อสอบ MCQ',
+  defaultCount: 30,
+  defaultMinutes: 40,
+  domains: {
+    1: { name: 'General Security Concepts', weight: 12 },
+    2: { name: 'Threats, Vulnerabilities & Mitigations', weight: 22 },
+    3: { name: 'Security Architecture', weight: 18 },
+    4: { name: 'Security Operations', weight: 28 },
+    5: { name: 'Security Program Management & Oversight', weight: 20 },
+  },
   questions: [
     // ===== Domain 1: General Security Concepts (12%) =====
     {

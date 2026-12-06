@@ -3,12 +3,13 @@
 //          loaded as its own <script> tag before this file) and grades answers with each
 //          lesson's own validate(), exactly like the per-track sandbox does. No separate grading
 //          logic - this is a thin runner around the same validate() contract every lesson ships.
-//   mcq  - multiple-choice questions from window.MCQ_BANKS (exam/security-plus-mcq.js). Sampling
-//          and grading are pure functions in exam/mcq-logic.js (window.McqLogic); this file only
-//          draws the UI around them.
+//   mcq  - multiple-choice questions from window.MCQ_BANKS (exam/security-plus-mcq.js,
+//          exam/istqb-ctsec-mcq.js). Sampling and grading are pure functions in exam/mcq-logic.js
+//          (window.McqLogic); this file only draws the UI around them.
 
 const EXAM_STATE = {
   mode: 'code',        // 'code' | 'mcq'
+  mcqBank: null,       // selected bank object from window.MCQ_BANKS
   // code: { trackId, trackTitle, lesson }   mcq: { kind: 'mcq', question, order }
   questions: [],
   currentIndex: 0,
@@ -47,8 +48,18 @@ function getExamMode() {
   return el ? el.value : 'code';
 }
 
+function getSelectedMcqBankId() {
+  const el = document.querySelector('input[name="mcq-bank"]:checked');
+  return el ? el.value : 'security-plus';
+}
+
+function getMcqBankObj(bankId) {
+  const id = bankId || getSelectedMcqBankId();
+  return (window.MCQ_BANKS && window.MCQ_BANKS[id]) || null;
+}
+
 function getMcqBank() {
-  const bank = window.MCQ_BANKS && window.MCQ_BANKS['security-plus'];
+  const bank = getMcqBankObj();
   return bank ? bank.questions : [];
 }
 
@@ -85,6 +96,7 @@ function initExamPage() {
   if (startBtn) startBtn.addEventListener('click', startExam);
 
   document.querySelectorAll('input[name="exam-mode"]').forEach(el => el.addEventListener('change', updateModeUI));
+  document.querySelectorAll('input[name="mcq-bank"]').forEach(el => el.addEventListener('change', updateModeUI));
   updateModeUI();
 
   // engine.js's own textarea wiring lives inside initApp(), which never runs on this page
@@ -116,15 +128,22 @@ function updateModeUI() {
   if (codeSetup) codeSetup.classList.toggle('hidden', mcq);
   if (mcqSetup) mcqSetup.classList.toggle('hidden', !mcq);
 
+  const bank = getMcqBankObj();
+  const bankId = bank ? bank.id : 'security-plus';
+  const secPlusNote = document.getElementById('mcq-note-security-plus');
+  const ctSecNote = document.getElementById('mcq-note-istqb-ctsec');
+  if (secPlusNote) secPlusNote.classList.toggle('hidden', bankId !== 'security-plus');
+  if (ctSecNote) ctSecNote.classList.toggle('hidden', bankId !== 'istqb-ctsec');
+
   const countInput = document.getElementById('question-count');
   const timeInput = document.getElementById('time-limit');
   if (countInput) {
     countInput.max = String(mcq ? getMcqBank().length : getCodePoolSize());
-    countInput.value = mcq ? '30' : '20';
+    countInput.value = mcq ? String((bank && bank.defaultCount) || 30) : '20';
   }
-  if (timeInput) timeInput.value = mcq ? '40' : '30';
+  if (timeInput) timeInput.value = mcq ? String((bank && bank.defaultMinutes) || 40) : '30';
 
-  const countLabel = document.getElementById('mcq-bank-count');
+  const countLabel = document.getElementById(`mcq-bank-count-${bankId}`) || document.getElementById('mcq-bank-count');
   if (countLabel) countLabel.textContent = String(getMcqBank().length);
 }
 
@@ -152,17 +171,20 @@ function startExam() {
   const minutes = Math.max(1, parseInt(timeInput.value, 10) || 30);
 
   if (mode === 'mcq') {
-    if (!window.McqLogic || getMcqBank().length === 0) {
+    const bankObj = getMcqBankObj();
+    if (!window.McqLogic || !bankObj || bankObj.questions.length === 0) {
       alert('โหลดคลังข้อสอบ MCQ ไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง');
       return;
     }
-    EXAM_STATE.questions = window.McqLogic.buildMcqExam(getMcqBank(), count).map(e => ({ kind: 'mcq', ...e }));
+    EXAM_STATE.mcqBank = bankObj;
+    EXAM_STATE.questions = window.McqLogic.buildMcqExam(bankObj, count).map(e => ({ kind: 'mcq', ...e }));
   } else {
     const trackIds = getSelectedTrackIds();
     if (trackIds.length === 0) {
       alert('เลือกอย่างน้อย 1 หมวดเนื้อหาก่อนเริ่มสอบ');
       return;
     }
+    EXAM_STATE.mcqBank = null;
     EXAM_STATE.questions = buildQuestionPool(trackIds, count);
   }
 
@@ -261,7 +283,10 @@ function renderQuestion(idx) {
 
   if (isMcq(q)) {
     const meta = q.question;
-    if (badge) badge.textContent = `Domain ${meta.domain} · ${window.McqLogic.DOMAIN_NAMES[meta.domain]} · Objective ${meta.objective}`;
+    const domains = (EXAM_STATE.mcqBank && EXAM_STATE.mcqBank.domains) || window.McqLogic.DEFAULT_DOMAINS;
+    const domainName = domains[meta.domain] ? domains[meta.domain].name : '';
+    const prefix = EXAM_STATE.mcqBank && EXAM_STATE.mcqBank.id === 'istqb-ctsec' ? 'Chapter' : 'Domain';
+    if (badge) badge.textContent = `${prefix} ${meta.domain} · ${domainName} · Objective ${meta.objective}`;
     if (title) title.textContent = meta.type === 'multi' ? 'เลือกได้มากกว่า 1 คำตอบ' : 'เลือก 1 คำตอบ';
     if (task) task.textContent = meta.stem;
     renderMcqChoices(q);
@@ -370,13 +395,15 @@ function renderResults(timeUp) {
   }
 }
 
-// Per-domain score so a learner can see which SY0-701 domain to study next.
+// Per-domain/chapter score so a learner can see which area to study next.
 function renderDomainBreakdown(results) {
-  const rows = Object.keys(window.McqLogic.DOMAIN_NAMES).map(d => {
+  const domains = (EXAM_STATE.mcqBank && EXAM_STATE.mcqBank.domains) || window.McqLogic.DEFAULT_DOMAINS;
+  const prefix = EXAM_STATE.mcqBank && EXAM_STATE.mcqBank.id === 'istqb-ctsec' ? 'Chapter' : 'Domain';
+  const rows = Object.keys(domains).map(d => {
     const inDomain = results.filter(r => r.question.domain === Number(d));
     if (inDomain.length === 0) return '';
     const right = inDomain.filter(r => r.passed).length;
-    return `<div class="domain-row"><span>Domain ${d} · ${window.McqLogic.DOMAIN_NAMES[d]}</span><span>${right} / ${inDomain.length}</span></div>`;
+    return `<div class="domain-row"><span>${prefix} ${d} · ${domains[d].name}</span><span>${right} / ${inDomain.length}</span></div>`;
   }).join('');
   return `<div class="domain-breakdown">${rows}</div>`;
 }
@@ -404,6 +431,7 @@ function renderCodeResult(r, idx) {
 // learning is, including why the most tempting wrong choice is wrong.
 function renderMcqResult(r, idx) {
   const q = r.question;
+  const prefix = EXAM_STATE.mcqBank && EXAM_STATE.mcqBank.id === 'istqb-ctsec' ? 'Chapter' : 'Domain';
   const statusClass = r.passed ? 'exam-result-pass' : 'exam-result-fail';
   const statusLabel = r.passed ? '✓ ถูกต้อง' : '✗ ไม่ถูกต้อง';
   const list = (indices) => indices.length === 0
@@ -413,7 +441,7 @@ function renderMcqResult(r, idx) {
     <div class="exam-result-item ${statusClass}">
       <div class="exam-result-header">
         <span class="exam-result-index">ข้อ ${idx + 1}</span>
-        <span class="exam-result-track">Domain ${q.domain} · Objective ${q.objective}</span>
+        <span class="exam-result-track">${prefix} ${q.domain} · Objective ${q.objective}</span>
         <span class="exam-result-status">${statusLabel}</span>
       </div>
       <div class="exam-result-title">${escapeHtmlExam(q.stem)}</div>

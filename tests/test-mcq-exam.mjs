@@ -16,9 +16,12 @@ sandbox.window = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(read('exam/mcq-logic.js'), sandbox);
 vm.runInContext(read('exam/security-plus-mcq.js'), sandbox);
+vm.runInContext(read('exam/istqb-ctsec-mcq.js'), sandbox);
 
 const L = sandbox.McqLogic;
-const bank = sandbox.MCQ_BANKS['security-plus'].questions;
+const secPlusBank = sandbox.MCQ_BANKS['security-plus'];
+const bank = secPlusBank.questions;
+const ctsecBank = sandbox.MCQ_BANKS['istqb-ctsec'];
 
 // Deterministic PRNG so sampling tests do not flake.
 function seeded(seed) {
@@ -36,19 +39,30 @@ function seeded(seed) {
 // deepStrictEqual rejects, so structural comparisons go through JSON.
 const same = (actual, expected, msg) => assert.strictEqual(JSON.stringify(actual), JSON.stringify(expected), msg);
 
-console.log('🧪 Running Security+ MCQ exam tests...');
+console.log('🧪 Running Security+ & CT-SEC MCQ exam tests...');
 
-// 1. The shipped bank is well-formed and covers every domain.
+// 1. Both shipped banks are well-formed and cover every domain/chapter.
 {
-  const problems = L.validateBank(bank);
-  assert.strictEqual(problems.length, 0, 'bank has structural problems:\n' + problems.join('\n'));
+  const problems = L.validateBank(secPlusBank);
+  assert.strictEqual(problems.length, 0, 'security-plus bank has structural problems:\n' + problems.join('\n'));
   assert.ok(bank.length >= 60, `expected at least 60 questions, got ${bank.length}`);
   for (const d of [1, 2, 3, 4, 5]) {
     const n = bank.filter((q) => q.domain === d).length;
     assert.ok(n >= 7, `domain ${d} has only ${n} questions`);
   }
   assert.ok(bank.some((q) => q.type === 'multi'), 'bank should include "choose N" questions');
-  console.log(`✓ Test 1: bank is well-formed (${bank.length} questions, all 5 domains)`);
+  console.log(`✓ Test 1a: security-plus bank is well-formed (${bank.length} questions, all 5 domains)`);
+
+  const ctProblems = L.validateBank(ctsecBank);
+  assert.strictEqual(ctProblems.length, 0, 'istqb-ctsec bank has structural problems:\n' + ctProblems.join('\n'));
+  assert.strictEqual(ctsecBank.questions.length, 45, `expected 45 CT-SEC questions, got ${ctsecBank.questions.length}`);
+  assert.ok(ctsecBank.questions.every((q) => q.type === 'single' && q.choices.length === 4), 'CT-SEC items must all be 4-choice single');
+  const expectedCounts = { 1: 4, 2: 6, 3: 6, 4: 8, 5: 8, 6: 5, 7: 3, 8: 3, 9: 2 };
+  for (const [ch, expected] of Object.entries(expectedCounts)) {
+    const n = ctsecBank.questions.filter((q) => q.domain === Number(ch)).length;
+    assert.strictEqual(n, expected, `CT-SEC chapter ${ch}: expected ${expected} questions, got ${n}`);
+  }
+  console.log(`✓ Test 1b: istqb-ctsec bank is well-formed (${ctsecBank.questions.length} questions, all 9 chapters)`);
 }
 
 // 2. validateBank actually catches the mistakes it claims to.
@@ -138,4 +152,23 @@ console.log('🧪 Running Security+ MCQ exam tests...');
   console.log('✓ Test 5: grading is exact-set');
 }
 
-console.log('🎉 ALL SECURITY+ MCQ EXAM TESTS PASSED!');
+// 6. CT-SEC exam allocation follows its own 9-chapter weights.
+{
+  const plenty = { 1: 20, 2: 20, 3: 20, 4: 20, 5: 20, 6: 20, 7: 20, 8: 20, 9: 20 };
+  const a45 = L.allocateByDomain(45, plenty, ctsecBank.domains);
+  same(a45, { 1: 4, 2: 6, 3: 6, 4: 8, 5: 8, 6: 5, 7: 3, 8: 3, 9: 2 });
+
+  const a15 = L.allocateByDomain(15, plenty, ctsecBank.domains);
+  assert.strictEqual(Object.values(a15).reduce((s, n) => s + n, 0), 15);
+  assert.ok(a15[4] > a15[9], 'heavier CT-SEC chapter 4 must get more questions than chapter 9');
+
+  const exam45 = L.buildMcqExam(ctsecBank, 45, seeded(42));
+  assert.strictEqual(exam45.length, 45);
+  for (let ch = 1; ch <= 9; ch++) {
+    const count = exam45.filter((e) => e.question.domain === ch).length;
+    assert.strictEqual(count, a45[ch], `built CT-SEC exam chapter ${ch} count mismatch`);
+  }
+  console.log('✓ Test 6: CT-SEC allocation and exam building follow its 9-chapter weights');
+}
+
+console.log('🎉 ALL MCQ EXAM TESTS PASSED!');

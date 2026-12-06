@@ -225,7 +225,7 @@
         </label>
         <label class="mode-option">
           <input type="radio" name="exam-mode" value="mcq">
-          <span>MCQ ไม่ใช่โค้ด — CompTIA Security+ (SY0-701)</span>
+          <span>MCQ ไม่ใช่โค้ด — ข้อสอบปรนัย (Security+ / ISTQB CT-SEC)</span>
         </label>
       </div>
 
@@ -234,11 +234,30 @@
         <div id="track-checklist" class="track-checklist"></div>
       </div>
 
-      <div id="mcq-setup" class="mcq-note hidden">
-        <strong>ข้อสอบ MCQ สไตล์ Security+</strong> มีคลัง <span id="mcq-bank-count">0</span> ข้อ ครอบคลุม 5 domain
-        สุ่มตามสัดส่วนน้ำหนักข้อสอบจริง (12 / 22 / 18 / 28 / 20 %) มีทั้งเลือก 1 คำตอบและ "เลือก 2 ข้อ"
-        (ต้องถูกครบทุกข้อจึงได้คะแนน) ลำดับตัวเลือกสลับทุกครั้ง และหลังส่งจะเห็นเฉลยพร้อมคำอธิบายทุกข้อ
-        พร้อมคะแนนแยกตาม domain — เป็นข้อสอบฝึกที่เขียนขึ้นเอง ไม่ใช่ข้อสอบจริง และไม่รับประกันผลสอบ
+      <div id="mcq-setup" class="hidden">
+        <h2>เลือกคลังข้อสอบ MCQ</h2>
+        <div class="mode-row">
+          <label class="mode-option">
+            <input type="radio" name="mcq-bank" value="security-plus" checked>
+            <span>CompTIA Security+ (SY0-701)</span>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="mcq-bank" value="istqb-ctsec">
+            <span>ISTQB Advanced Security Tester (CT-SEC)</span>
+          </label>
+        </div>
+        <div id="mcq-note-security-plus" class="mcq-note">
+          <strong>ข้อสอบ MCQ สไตล์ Security+</strong> มีคลัง <span id="mcq-bank-count-security-plus">0</span> ข้อ ครอบคลุม 5 domain
+          สุ่มตามสัดส่วนน้ำหนักข้อสอบจริง (12 / 22 / 18 / 28 / 20 %) มีทั้งเลือก 1 คำตอบและ "เลือก 2 ข้อ"
+          (ต้องถูกครบทุกข้อจึงได้คะแนน) ลำดับตัวเลือกสลับทุกครั้ง และหลังส่งจะเห็นเฉลยพร้อมคำอธิบายทุกข้อ
+          พร้อมคะแนนแยกตาม domain — เป็นข้อสอบฝึกที่เขียนขึ้นเอง ไม่ใช่ข้อสอบจริง และไม่รับประกันผลสอบ
+        </div>
+        <div id="mcq-note-istqb-ctsec" class="mcq-note hidden">
+          <strong>ข้อสอบ MCQ สไตล์ ISTQB CT-SEC (Advanced Security Tester)</strong> มีคลัง <span id="mcq-bank-count-istqb-ctsec">0</span> ข้อ ครอบคลุม 9 chapter
+          สุ่มตามสัดส่วนน้ำหนักข้อสอบจริง (4 / 6 / 6 / 8 / 8 / 5 / 3 / 3 / 2 ข้อ) ทุกข้อเป็นแบบเลือก 1 คำตอบ 4 ตัวเลือก
+          (ค่าเริ่มต้น 45 ข้อ / 120 นาที) หลังส่งจะเห็นเฉลยพร้อมคำอธิบายและคะแนนแยกตาม chapter — เป็นข้อสอบฝึกที่เขียนขึ้นเอง ไม่ใช่ข้อสอบจริง
+          (หมายเหตุ: ISTQB จะเปิดสอบ CT-SEC ภาษาอังกฤษถึง 10 พ.ย. 2027)
+        </div>
       </div>
 
       <div class="config-row">
@@ -328,6 +347,7 @@
        files, read by exam-engine.js through window.McqLogic / window.MCQ_BANKS). -->
   <script src="mcq-logic.js"></script>
   <script src="security-plus-mcq.js"></script>
+  <script src="istqb-ctsec-mcq.js"></script>
   <script src="../shared/exam-engine.js"></script>
 </body>
 </html>
