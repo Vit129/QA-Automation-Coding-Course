@@ -1,0 +1,23 @@
+Security-Testing/README.md
+  s_ecd5f2e3953a16::t_7bf989a9ca0445 9,71-83,88
+Security-Testing/course.js
+  s_ecd5f2e3953a16::t_e24ee618ffb255 119-180,2955-3509
+index.html
+  s_ecd5f2e3953a16::t_7bf989a9ca0445 1062,1069,1073
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a9b6c2ea1251e4f65bb814611eec207acba95b39",
+  "prompts": {},
+  "sessions": {
+    "s_ecd5f2e3953a16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea728a32-14a0-4143-bc08-0cae5ceddd84",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": null
+    }
+  }
+}
