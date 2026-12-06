@@ -1,0 +1,19 @@
+shared/exam-engine.js
+  s_ecd5f2e3953a16::t_f4f20229bb7ae0 405,438
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0a802de43d8ce90be54b5d22745a92b1d143ffee",
+  "prompts": {},
+  "sessions": {
+    "s_ecd5f2e3953a16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea728a32-14a0-4143-bc08-0cae5ceddd84",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <vitosk129@gmail.com>"
+    }
+  }
+}
