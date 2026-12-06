@@ -1,0 +1,29 @@
+exam/index.html
+  s_ecd5f2e3953a16::t_c86beba6d22a44 228,237-260,350
+exam/istqb-ctsec-mcq.js
+  s_ecd5f2e3953a16::t_0e37c0156a2899 1-589
+exam/mcq-logic.js
+  s_ecd5f2e3953a16::t_dc8d0534f78072 4-5,7,12,23-33,45,47-50,52,57-58,87-91,93,95,97,117-121,124,129-132,152-153,158
+exam/security-plus-mcq.js
+  s_ecd5f2e3953a16::t_a910c570d44804 13-21
+shared/exam-engine.js
+  s_ecd5f2e3953a16::t_8dd9c9ff7ba343 6-8,12,51-60,62,99,131-137,142,144,146,174-175,179-180,187,286-289,398,400-402,406,434,444
+tests/test-mcq-exam.mjs
+  s_ecd5f2e3953a16::t_5a06c0f28b7d49 19,22-24,42,44,46-47,54-65,155-174
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e3a9de47bdd91d2a6c79555d28ce9c26b698a0c3",
+  "prompts": {},
+  "sessions": {
+    "s_ecd5f2e3953a16": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea728a32-14a0-4143-bc08-0cae5ceddd84",
+        "model": "unknown"
+      },
+      "human_author": "Vit129 <vitosk129@gmail.com>"
+    }
+  }
+}
