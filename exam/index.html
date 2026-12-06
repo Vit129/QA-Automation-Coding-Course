@@ -220,25 +220,62 @@
       <h2>เลือกรูปแบบข้อสอบ</h2>
       <div class="mode-row">
         <label class="mode-option">
-          <input type="radio" name="exam-mode" value="code" checked>
-          <span>เขียนโค้ด — สุ่มโจทย์ผสมจากหลายหมวด</span>
+          <input type="radio" name="exam-mode" value="mcq" checked>
+          <span>MCQ — ข้อสอบปรนัยสาย Security (ISTQB / Security+)</span>
         </label>
         <label class="mode-option">
-          <input type="radio" name="exam-mode" value="mcq">
-          <span>MCQ ไม่ใช่โค้ด — CompTIA Security+ (SY0-701)</span>
+          <input type="radio" name="exam-mode" value="code">
+          <span>เขียนโค้ด — ฝึกเพิ่มเติม (ไม่บังคับ)</span>
         </label>
       </div>
 
-      <div id="code-setup">
+      <div id="code-setup" class="hidden">
         <h2>เลือกหมวดเนื้อหา (แยกตามประเภท)</h2>
         <div id="track-checklist" class="track-checklist"></div>
       </div>
 
-      <div id="mcq-setup" class="mcq-note hidden">
-        <strong>ข้อสอบ MCQ สไตล์ Security+</strong> มีคลัง <span id="mcq-bank-count">0</span> ข้อ ครอบคลุม 5 domain
-        สุ่มตามสัดส่วนน้ำหนักข้อสอบจริง (12 / 22 / 18 / 28 / 20 %) มีทั้งเลือก 1 คำตอบและ "เลือก 2 ข้อ"
-        (ต้องถูกครบทุกข้อจึงได้คะแนน) ลำดับตัวเลือกสลับทุกครั้ง และหลังส่งจะเห็นเฉลยพร้อมคำอธิบายทุกข้อ
-        พร้อมคะแนนแยกตาม domain — เป็นข้อสอบฝึกที่เขียนขึ้นเอง ไม่ใช่ข้อสอบจริง และไม่รับประกันผลสอบ
+      <div id="mcq-setup">
+        <h2>เลือกคลังข้อสอบ MCQ</h2>
+        <div class="mode-row">
+          <label class="mode-option">
+            <input type="radio" name="mcq-bank" value="istqb-ctsec" checked>
+            <span>ISTQB Security Tester (CT-SEC)</span>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="mcq-bank" value="istqb-ctsta">
+            <span>ISTQB Security Test Analyst (CT-STA)</span>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="mcq-bank" value="istqb-ctste">
+            <span>ISTQB Security Test Engineer (CT-STE)</span>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="mcq-bank" value="security-plus">
+            <span>CompTIA Security+ (SY0-701)</span>
+          </label>
+        </div>
+        <div id="mcq-note-istqb-ctsec" class="mcq-note">
+          <strong>ข้อสอบ MCQ สไตล์ ISTQB CT-SEC (Advanced Security Tester)</strong> มีคลัง <span id="mcq-bank-count-istqb-ctsec">0</span> ข้อ ครอบคลุม 9 chapter
+          สุ่มตามสัดส่วนน้ำหนักข้อสอบจริง (4 / 6 / 6 / 8 / 8 / 5 / 3 / 3 / 2 ข้อ) ทุกข้อเป็นแบบเลือก 1 คำตอบ 4 ตัวเลือก
+          (ค่าเริ่มต้น 45 ข้อ / 120 นาที) หลังส่งจะเห็นเฉลยพร้อมคำอธิบายและคะแนนแยกตาม chapter — เป็นข้อสอบฝึกที่เขียนขึ้นเอง ไม่ใช่ข้อสอบจริง
+          (หมายเหตุ: ISTQB จะเปิดสอบ CT-SEC ภาษาอังกฤษถึง 10 พ.ย. 2027)
+        </div>
+        <div id="mcq-note-istqb-ctsta" class="mcq-note hidden">
+          <strong>ข้อสอบ MCQ สไตล์ ISTQB CT-STA (Security Test Analyst v1.0)</strong> มีคลัง <span id="mcq-bank-count-istqb-ctsta">0</span> ข้อ ครอบคลุม 6 chapter
+          สุ่มตามสัดส่วนน้ำหนักข้อสอบจริง (6 / 6 / 10 / 6 / 7 / 5 ข้อ) มีทั้งแบบเลือก 1 คำตอบ (4 ตัวเลือก) และเลือก 2 คำตอบ (5 ตัวเลือก)
+          (ค่าเริ่มต้น 40 ข้อ / 90 นาที) หลังส่งจะเห็นเฉลยพร้อมคำอธิบายและคะแนนแยกตาม chapter — เป็นข้อสอบฝึกที่เขียนขึ้นเอง ไม่ใช่ข้อสอบจริง
+        </div>
+        <div id="mcq-note-istqb-ctste" class="mcq-note hidden">
+          <strong>ข้อสอบ MCQ สไตล์ ISTQB CT-STE (Security Test Engineer v1.0.1)</strong> มีคลัง <span id="mcq-bank-count-istqb-ctste">0</span> ข้อ ครอบคลุม 9 chapter
+          สุ่มตามสัดส่วนน้ำหนักข้อสอบจริง (6 / 7 / 5 / 4 / 4 / 4 / 4 / 3 / 3 ข้อ) มีทั้งแบบเลือก 1 คำตอบ (4 ตัวเลือก) และเลือก 2 คำตอบ (5 ตัวเลือก)
+          (ค่าเริ่มต้น 40 ข้อ / 75 นาที) หลังส่งจะเห็นเฉลยพร้อมคำอธิบายและคะแนนแยกตาม chapter — เป็นข้อสอบฝึกที่เขียนขึ้นเอง ไม่ใช่ข้อสอบจริง
+        </div>
+        <div id="mcq-note-security-plus" class="mcq-note hidden">
+          <strong>ข้อสอบ MCQ สไตล์ Security+</strong> มีคลัง <span id="mcq-bank-count-security-plus">0</span> ข้อ ครอบคลุม 5 domain
+          สุ่มตามสัดส่วนน้ำหนักข้อสอบจริง (12 / 22 / 18 / 28 / 20 %) มีทั้งเลือก 1 คำตอบและ "เลือก 2 ข้อ"
+          (ต้องถูกครบทุกข้อจึงได้คะแนน) ลำดับตัวเลือกสลับทุกครั้ง และหลังส่งจะเห็นเฉลยพร้อมคำอธิบายทุกข้อ
+          พร้อมคะแนนแยกตาม domain — เป็นข้อสอบฝึกที่เขียนขึ้นเอง ไม่ใช่ข้อสอบจริง และไม่รับประกันผลสอบ
+        </div>
       </div>
 
       <div class="config-row">
@@ -324,9 +361,12 @@
   <script src="../shared/editor-autocomplete.js"></script>
   <script src="../shared/editor-enhancements.js"></script>
   <script src="../shared/editor-highlight.js"></script>
-  <!-- MCQ mode: pure sampling/grading logic + the Security+ question bank (both same-directory
-       files, read by exam-engine.js through window.McqLogic / window.MCQ_BANKS). -->
+  <!-- MCQ mode: pure sampling/grading logic + question banks (read by exam-engine.js through
+       window.McqLogic / window.MCQ_BANKS). -->
   <script src="mcq-logic.js"></script>
+  <script src="istqb-ctsec-mcq.js"></script>
+  <script src="istqb-ctsta-mcq.js"></script>
+  <script src="istqb-ctste-mcq.js"></script>
   <script src="security-plus-mcq.js"></script>
   <script src="../shared/exam-engine.js"></script>
 </body>

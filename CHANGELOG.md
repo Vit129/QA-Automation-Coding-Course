@@ -3,6 +3,26 @@
 All notable changes to QA-Automation-Coding-Course are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and QA-Automation-Coding-Course follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.16.0] - 2026-12-06
+
+### Added
+- Merge visual regression testing into Playwright track (Phase 1) ([#26](https://github.com/Vit129/QA-Automation-Coding-Course/pull/26)) ([`2f80082`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/2f80082dfa8ac4119e5c6e09a119a23fc8098875))
+- Merge framework design into OOP Fundamentals track (Phase 2) ([#27](https://github.com/Vit129/QA-Automation-Coding-Course/pull/27)) ([`0ea478f`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/0ea478f912a52afb27fa5313ddd42e3cbb854f8f))
+- Merge Programming Paradigms into Tech Builder track (Phase 3) ([#28](https://github.com/Vit129/QA-Automation-Coding-Course/pull/28)) ([`b04649f`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/b04649fc1762d4374c1346826f457c5ade3b234c))
+- Add 16 cert-prep lessons (GRC, Network/IAM, Threats, AI SecOps) + fix stale-lesson migration ([#29](https://github.com/Vit129/QA-Automation-Coding-Course/pull/29)) ([`b4c194f`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/b4c194fc4464a9d1ad209a4dc875f82f4b88a644))
+- Add Security+ (SY0-701) multiple-choice mode to the mixed mock exam ([#31](https://github.com/Vit129/QA-Automation-Coding-Course/pull/31)) ([`e67c72a`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/e67c72a67cfbe83c99387ad158e2b29085842af0))
+- Add non-coding QA security lessons to Security-Testing ([`a9b6c2e`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/a9b6c2ea1251e4f65bb814611eec207acba95b39))
+- Add ISTQB CT-SEC MCQ practice bank and bank selector ([`e3a9de4`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/e3a9de47bdd91d2a6c79555d28ce9c26b698a0c3))
+- Focus Mixed Mock Exam on ISTQB security MCQ banks (CT-SEC, CT-STA, CT-STE) ([`812d415`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/812d415c5490eafbdaade535476c699a148473e4))
+
+### Documentation
+- Point agent memory path to unified-memory-vault ([#37](https://github.com/Vit129/QA-Automation-Coding-Course/pull/37)) ([`0d050be`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/0d050bee4b311457da04fdbb8f9daa5e723c3599))
+
+### Fixed
+- Deterministically clear stale pre-rewrite lesson code from localStorage ([#30](https://github.com/Vit129/QA-Automation-Coding-Course/pull/30)) ([`466f08d`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/466f08ddf3b9be3f94ac5723ff64c76be2f8215c))
+- Label non-coding security lessons as module 10 ([`64eea1b`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/64eea1b9508635f7e9eee41bd9dc30d34856af53))
+- Use Chapter label for every ISTQB bank in results ([`0a802de`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/0a802de43d8ce90be54b5d22745a92b1d143ffee))
+
 ## [0.15.1] - 2026-10-25
 
 ### Fixed
