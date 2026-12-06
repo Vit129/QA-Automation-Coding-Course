@@ -116,6 +116,68 @@ function getLearnerFn(code, fnName, extraParams = {}) {
   return fn;
 }
 
+// Non-coding QA security helpers: structure/concept checks on literals, no code execution.
+function escapeRe(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// Value of one key in an object literal: title: 'x' or 'Key Name': 'x'
+function stringProp(code, key) {
+  const m = code.match(new RegExp("['\"]?" + escapeRe(key) + "['\"]?\\s*:\\s*['\"]([^'\"\\n]*)['\"]"));
+  return m ? m[1] : null;
+}
+
+// Body of `const <name> = [ ... ];` or `const <name> = { ... };`
+function blockOf(code, name) {
+  const m = code.match(new RegExp('const\\s+' + name + '\\s*=\\s*([\\[{][\\s\\S]*?[\\]}];)'));
+  if (!m) throw new Error('ไม่พบ const ' + name + ' ในคำตอบ (ตรวจชื่อตัวแปรให้ตรงกับโจทย์)');
+  return m[1];
+}
+
+function quotedStrings(text) {
+  return [...text.matchAll(/'([^']*)'|"([^"]*)"/g)].map((m) => (m[1] !== undefined ? m[1] : m[2]));
+}
+
+function requireFilled(value, label) {
+  if (!value || /TODO/.test(value) || value.trim().length < 5) {
+    throw new Error(label + ' ยังไม่ได้กรอก (ยังเป็น TODO หรือข้อความสั้นเกินไป)');
+  }
+}
+
+function requireAll(text, rules) {
+  for (const [re, msg] of rules) {
+    if (!re.test(text)) throw new Error(msg);
+  }
+}
+
+// Checks an object literal whose values are plain strings.
+// rules: [key, regex, message]
+function checkKeyed(code, name, rules) {
+  blockOf(code, name);
+  for (const [key, re, msg] of rules) {
+    const v = stringProp(code, key);
+    requireFilled(v, "'" + key + "'");
+    if (!re.test(v)) throw new Error("'" + key + "': " + msg);
+  }
+}
+
+// Non-TODO string items of an array literal.
+function filledItems(code, name, min, label) {
+  const items = quotedStrings(blockOf(code, name)).filter((x) => x.trim().length >= 8 && !/TODO/.test(x));
+  if (items.length < min) throw new Error(label + ' ต้องมีอย่างน้อย ' + min + ' รายการที่กรอกแล้ว (ตอนนี้ ' + items.length + ')');
+  return items;
+}
+
+// Rows of an array of single-line objects: { a: '..', b: '..' }
+function rowsOf(code, name) {
+  return [...blockOf(code, name).matchAll(/\{([^}]*)\}/g)].map((m) => m[1]);
+}
+
+function field(row, key) {
+  const m = row.match(new RegExp(key + ":\\s*'([^']*)'"));
+  return m ? m[1] : '';
+}
+
 const LESSONS = [
   // ==========================================
   // MODULE 1: CYBERSECURITY FUNDAMENTALS & THREAT MODELING (Security+ Core)
@@ -2890,7 +2952,561 @@ secureAlternative('ldap');   // => { secure: 'LDAPS', port: 636 }`,
     example: `validateDetectionRule({ pattern: 'etc/passwd', action: 'alert', testVectors: { malicious: ['../etc/passwd'], benign: ['/home'] } });
 // => { deployable: true, reasons: [] }`,
     task: `จงเขียนฟังก์ชัน <code>validateDetectionRule(rule)</code> ที่รันเกต 5 ข้อ (bad_regex, catch_all, misses_malicious, false_positive, block_needs_review) และคืน <code>{ deployable, reasons }</code>`
-  }
+  },
+  // ==========================================
+  // MODULE 1: MENTAL MODEL & ATTACK SURFACE
+  // ==========================================
+  {
+    id: "owasp_top10_mental_model",
+    meta: "QA Security (non-coding) · โมดูล 1: แนวคิดและพื้นที่โจมตี",
+    title: "OWASP Top 10: โมเดลความคิดสำหรับ Tester (ไม่ต้องเขียนโค้ด)",
+    template: `// สถานการณ์: คุณเป็น QA ที่ต้องอธิบาย OWASP Top 10 ให้ทีมเข้าใจ
+// จงกรอก owaspMap โดย value แต่ละตัวคือ "คำถามที่ tester ควรถามระบบ" (1 ประโยค)
+// แทนที่ 'TODO' ทุกตัว แล้วห้ามเหลือ TODO
+const owaspMap = {
+  'A01:2021 Broken Access Control': 'TODO',
+  'A03:2021 Injection': 'TODO',
+  'A07:2021 Identification and Authentication Failures': 'TODO',
+};
+// WRITE YOUR CODE HERE
+`,
+    validate: (code, log) => {
+      log("🔍 ตรวจ owaspMap: ต้องมีคำถามที่ตรงกับแต่ละหมวดของ OWASP...");
+      const s = stripComments(code);
+      checkKeyed(s, 'owaspMap', [
+        ['A01:2021 Broken Access Control', /สิทธิ์|permission|access|role|ผู้ใช้อื่น|IDOR/i, 'ควรถามเรื่องการเข้าถึงข้อมูลหรือ action ที่ไม่ใช่สิทธิ์ของตัวเอง'],
+        ['A03:2021 Injection', /input|ป้อน|payload|query|ข้อมูล/i, 'ควรถามว่าค่าที่ผู้ใช้ป้อนถูกตีความเป็นคำสั่งหรือไม่'],
+        ['A07:2021 Identification and Authentication Failures', /login|รหัสผ่าน|password|session|MFA/i, 'ควรถามเรื่องการยืนยันตัวตน เช่น login, password, session หรือ MFA'],
+      ]);
+      log("✓ owaspMap ครบ 3 หมวด และคำถามตรงประเด็น");
+    },
+    hint: "เริ่มจากชื่อหมวดแต่ละข้อ แล้วถามตัวเองว่า 'ถ้าเป็นผู้ใช้ที่ไม่ควรเข้าถึงได้ จะทำอะไรได้บ้าง' หรือ 'ถ้าใส่ค่าแปลก ๆ ระบบจะทำอะไร'",
+    solution: `const owaspMap = {
+  'A01:2021 Broken Access Control': 'ผู้ใช้คนนี้เข้าถึงข้อมูลหรือทำ action ที่ไม่ใช่สิทธิ์ของตัวเองได้หรือไม่ (ลองเปลี่ยน ID หรือ role)',
+  'A03:2021 Injection': 'ถ้าใส่ค่าที่ผิดรูปแบบหรือ payload ในช่อง input หรือ query ระบบจะตีความเป็นคำสั่งหรือแสดงผลผิดไหม',
+  'A07:2021 Identification and Authentication Failures': 'ระบบ login, password policy, session และ MFA ป้องกันการเข้าสู่ระบบโดยไม่ได้รับอนุญาตหรือไม่',
+};`,
+    theory: `🎯 <strong>เป้าหมาย:</strong> เข้าใจ <strong>OWASP Top 10 (2021)</strong> ในฐานะ "รายการความเสี่ยงที่ tester ควรมองหา" ไม่ใช่รายการที่ต้องจำคำศัพท์<br/><br/>
+    🧭 <strong>OWASP คืออะไร:</strong> Open Worldwide Application Security Project เผยแพร่รายการความเสี่ยงเว็บแอปยอดนิยมทุก ๆ ไม่กี่ปี<br/>
+    📋 <strong>หลักคิดสำหรับ QA:</strong> แต่ละหมวดคือ "คำถามที่ต้องถามระบบ" เช่น
+    <ul>
+      <li><strong>A01 Broken Access Control:</strong> ผู้ใช้ทำสิ่งที่ไม่ใช่สิทธิ์ของตัวเองได้ไหม</li>
+      <li><strong>A03 Injection:</strong> ค่าที่ผู้ใช้ป้อนถูกตีความเป็นคำสั่งหรือไม่</li>
+      <li><strong>A07 Authentication Failures:</strong> login, password และ session แข็งแรงพอไหม</li>
+    </ul>
+    🧪 <strong>ขอบเขตของ QA:</strong> เราไม่ได้แก้โค้ด แต่ออกแบบการทดสอบ ตั้งคำถามแต่ละข้อ และบันทึกหลักฐานให้ทีม Dev<br/><br/>
+    ⚠️ <strong>กฎสำคัญ:</strong> ทดสอบเฉพาะระบบที่คุณมีสิทธิ์ทดสอบ (staging, environment ฝึกหัด, หรือระบบของบริษัทที่ได้รับอนุมัติ) ห้ามทดสอบระบบของคนอื่น`,
+    example: `// ตัวอย่างคำถามที่ดี (ไม่ใช่คำสั่งโจมตี)
+'A01:2021 Broken Access Control': 'ถ้าล็อกอินเป็นผู้ใช้ A แล้วเปิดข้อมูลของผู้ใช้ B ได้ไหม?'`,
+    task: `จงกรอก <code>owaspMap</code> ให้ครบ 3 หมวด โดยแทนที่ <code>'TODO'</code> ด้วยคำถามที่ tester ควรถามระบบ 1 ประโยคต่อหมวด`
+  },
+  {
+    id: "attack_surface_where_to_look",
+    meta: "QA Security (non-coding) · โมดูล 1: แนวคิดและพื้นที่โจมตี",
+    title: "Attack Surface: รู้ว่าต้องมองหาจุดไหนในระบบ",
+    template: `// สถานการณ์: ระบบ e-commerce ใหม่ของทีม ก่อนเริ่ม security test
+// จงลิสต์ "พื้นที่โจมตี" (attack surface) อย่างน้อย 5 รายการในตัวแปร attackSurface
+// ต้องครอบคลุม: input, URL/query parameter, header, cookie, file upload
+// แทนที่ 'TODO' ทุกตัว แล้วห้ามเหลือ TODO
+const attackSurface = [
+  'TODO',
+];
+// WRITE YOUR CODE HERE
+`,
+    validate: (code, log) => {
+      log("🔍 ตรวจ attackSurface: ต้องมีอย่างน้อย 5 รายการและครอบคลุมทุกประเภทของ input...");
+      const s = stripComments(code);
+      const items = filledItems(s, 'attackSurface', 5, 'attackSurface');
+      const categories = {
+        'input (ช่องกรอกข้อมูล)': /input|ช่องกรอก|form|field/i,
+        'URL / query parameter': /url|path|query|parameter|พารามิเตอร์/i,
+        'HTTP header': /header/i,
+        'cookie': /cookie/i,
+        'file upload': /file|upload|ไฟล์/i,
+      };
+      for (const [name, re] of Object.entries(categories)) {
+        if (!items.some((i) => re.test(i))) throw new Error('ยังไม่มีรายการที่ครอบคลุม: ' + name);
+      }
+      log("✓ attackSurface ครอบคลุม input, URL, header, cookie และ file upload");
+    },
+    hint: "ลองไล่ดูว่าผู้ใช้ส่งข้อมูลเข้าระบบทางไหนได้บ้าง: ช่องกรอก, ค่าบน URL, header ที่ browser ส่ง, cookie, และไฟล์ที่อัปโหลด",
+    solution: `const attackSurface = [
+  'Input fields: ช่องกรอกข้อมูลใน form เช่น ชื่อ อีเมล ช่องค้นหา',
+  'URL path and query parameters: ค่า id, page, sort ที่อยู่บน URL',
+  'HTTP headers: Host, Referer, User-Agent และ custom header',
+  'Cookies: session cookie และ preference cookie',
+  'File upload: ชื่อไฟล์ ขนาด และประเภทไฟล์ที่อัปโหลด',
+];`,
+    theory: `🎯 <strong>เป้าหมาย:</strong> ก่อนทดสอบอะไร ต้องรู้ก่อนว่า <strong>attack surface</strong> (พื้นที่ที่ผู้โจมตีเข้าถึงได้) อยู่ตรงไหนบ้าง<br/><br/>
+    🗺️ <strong>จุดที่มักถูกมองข้าม:</strong>
+    <ul>
+      <li><strong>Input:</strong> form, search box, ช่อง profile — ทุกช่องที่ผู้ใช้พิมพ์ได้</li>
+      <li><strong>URL:</strong> path (<code>/orders/42</code>) และ query (<code>?sort=price</code>) — เปลี่ยนค่าได้ง่ายที่สุด</li>
+      <li><strong>Headers:</strong> ค่าที่ browser/app ส่งไป เช่น Referer, User-Agent, custom header</li>
+      <li><strong>Cookies:</strong> session และ preference — ควรตรวจว่าค่าที่ถูกแก้ไขมีผลหรือไม่</li>
+      <li><strong>File upload:</strong> ชื่อไฟล์, ขนาด, ประเภท (<code>Content-Type</code>)</li>
+      <li><strong>Hidden field / API:</strong> ค่าใน form ที่ซ่อนอยู่ และ endpoint ที่ frontend ไม่ได้เรียก</li>
+    </ul>
+    🧠 <strong>หลักคิด:</strong> "ทุกอย่างที่มาจากฝั่ง client คือของที่ผู้ใช้แก้ได้" (Never trust client input)<br/><br/>
+    🎓 <strong>มุมมองสัมภาษณ์:</strong> <em>"เริ่ม security test ของหน้าใหม่จากตรงไหน?"</em> ➡️ ไล่ทำ attack surface map ก่อน แล้วค่อยเลือก test ที่เสี่ยงสูงสุด`,
+    example: `// ตัวอย่าง attack surface ของหน้า "ดูคำสั่งซื้อ"
+// GET /orders/42?format=pdf   <- URL path + query
+// Cookie: session=abc...      <- cookie
+// Upload: invoice.pdf         <- file upload`,
+    task: `จงลิสต์พื้นที่โจมตีอย่างน้อย 5 รายการใน <code>attackSurface</code> โดยต้องครอบคลุม input, URL/query parameter, header, cookie และ file upload และแทนที่ <code>'TODO'</code> ทั้งหมด`
+  },
+
+  // ==========================================
+  // MODULE 2: AUTHENTICATION & AUTHORIZATION
+  // ==========================================
+  {
+    id: "auth_testing_checklist",
+    meta: "QA Security (non-coding) · โมดูล 2: Authentication & Authorization",
+    title: "Authentication Testing: Checklist สำหรับ Login และ Session",
+    template: `// สถานการณ์: ทดสอบระบบ login ของแอปธนาคารจำลอง
+// จงเขียนคำอธิบายสิ่งที่ต้องตรวจในแต่ละหัวข้อของ authChecklist (1 ประโยคต่อหัวข้อ)
+// แทนที่ 'TODO' ทุกตัว แล้วห้ามเหลือ TODO
+const authChecklist = {
+  'password policy': 'TODO',
+  'lockout': 'TODO',
+  'reset flow': 'TODO',
+  'mfa': 'TODO',
+  'session timeout': 'TODO',
+  'logout': 'TODO',
+};
+// WRITE YOUR CODE HERE
+`,
+    validate: (code, log) => {
+      log("🔍 ตรวจ authChecklist: ทุกหัวข้อต้องมีสิ่งที่ต้องตรวจจริง...");
+      const s = stripComments(code);
+      checkKeyed(s, 'authChecklist', [
+        ['password policy', /ความยาว|length|complex|ซับซ้อน|ตัวอักษร|character/i, 'ควรระบุความยาวหรือความซับซ้อนของรหัสผ่านที่ต้องตรวจ'],
+        ['lockout', /lock|ล็อก|attempt|ครั้ง/i, 'ควรระบุการล็อกบัญชีหลัง login ผิดหลายครั้ง'],
+        ['reset flow', /reset|token|ลืม|ลิงก์|link|หมดอายุ/i, 'ควรตรวจ token/ลิงก์รีเซ็ตว่าใช้ได้ครั้งเดียวและมีอายุ'],
+        ['mfa', /mfa|otp|2fa|สองขั้น|two-factor/i, 'ควรตรวจว่า MFA/OTP บังคับใช้จริงและ bypass ไม่ได้'],
+        ['session timeout', /timeout|หมดอายุ|idle|นาน/i, 'ควรตรวจว่า session หมดอายุเมื่อไม่ได้ใช้งาน'],
+        ['logout', /logout|ออกจากระบบ|invalidate|ทำลาย|ยกเลิก/i, 'ควรตรวจว่า logout ทำให้ session เดิมใช้ไม่ได้'],
+      ]);
+      log("✓ authChecklist ครบ 6 หัวข้อและเป็นสิ่งที่ตรวจได้จริง");
+    },
+    hint: "ให้ทุกหัวข้อตอบคำถามว่า 'ถ้าผู้โจมตีพยายามเข้าโดยไม่มีสิทธิ์ ระบบควรหยุดตรงไหน' เช่น ล็อกหลังผิด 5 ครั้ง หรือ token ใช้ซ้ำไม่ได้",
+    solution: `const authChecklist = {
+  'password policy': 'รหัสผ่านต้องยาวอย่างน้อยตามนโยบาย มีความซับซ้อน และไม่ยอมรับรหัสที่อ่อนแอ เช่น 123456',
+  'lockout': 'ล็อกบัญชีหรือหน่วงเวลาหลัง login ผิดหลายครั้ง และไม่เปิดเผยว่า username มีอยู่จริงหรือไม่',
+  'reset flow': 'ลิงก์รีเซ็ตต้องมี token ที่คาดเดาไม่ได้ หมดอายุ ใช้ได้ครั้งเดียว และไม่ส่งรหัสผ่านใหม่ทาง URL',
+  'mfa': 'MFA/OTP ต้องถูกบังคับใช้จริงหลังรหัสผ่านถูก และข้ามขั้นตอนนี้ด้วยการเปลี่ยน URL หรือ response ไม่ได้',
+  'session timeout': 'session ต้องหมดอายุเมื่อไม่มีการใช้งานตามเวลาที่กำหนด และต้องยืนยันตัวใหม่',
+  'logout': 'เมื่อ logout แล้ว session cookie เดิมต้องใช้เรียก API ต่อไม่ได้',
+};`,
+    theory: `🎯 <strong>เป้าหมาย:</strong> ใช้ checklist ชุดเดียวตรวจ <strong>Authentication</strong> (ยืนยันว่าคุณคือใคร) ให้ครบทุกจุด<br/><br/>
+    🔑 <strong>6 หัวข้อหลัก:</strong>
+    <ul>
+      <li><strong>Password policy:</strong> ความยาว ความซับซ้อน และการห้ามรหัสที่รั่วไหลแล้ว</li>
+      <li><strong>Lockout / Rate limit:</strong> หลัง login ผิดหลายครั้งต้องถูกหน่วงหรือล็อก</li>
+      <li><strong>Reset flow:</strong> token ต้องหมดอายุและใช้ซ้ำไม่ได้ (ตรวจ "Forgot password" ทุกขั้น)</li>
+      <li><strong>MFA:</strong> ต้องบังคับจริง ตรวจว่าข้ามขั้น OTP ได้ไหม</li>
+      <li><strong>Session timeout:</strong> session หมดอายุเมื่อ idle</li>
+      <li><strong>Logout:</strong> logout ต้องทำลาย session ฝั่ง server ไม่ใช่แค่ลบ cookie ฝั่ง browser</li>
+    </ul>
+    🧪 <strong>วิธีทำ manual:</strong> ใช้ browser 2 ตัว (หรือ private window) เพื่อเช็ก session, และใช้ DevTools ดู cookie ก่อน/หลัง logout<br/><br/>
+    🎓 <strong>มุมมองสอบ:</strong> <em>"ผู้ใช้ logout แล้วแต่ยัง request API ได้ ถือเป็นปัญหาอะไร?"</em> ➡️ session ไม่ถูก invalidate ฝั่ง server`,
+    example: `// ตัวอย่าง test case จาก checklist
+// 1) login ผิด 5 ครั้งติดกัน
+// 2) คาดหวัง: ถูกล็อกหรือหน่วงเวลา และข้อความไม่บอกว่า username มีจริง`,
+    task: `จงกรอก <code>authChecklist</code> ทั้ง 6 หัวข้อ โดยแทนที่ <code>'TODO'</code> ด้วยสิ่งที่ต้องตรวจ 1 ประโยคต่อหัวข้อ`
+  },
+  {
+    id: "authz_permission_matrix",
+    meta: "QA Security (non-coding) · โมดูล 2: Authentication & Authorization",
+    title: "Authorization: สร้าง Permission Matrix (Role × Action)",
+    template: `// สถานการณ์: ระบบมี role admin, editor, viewer, guest
+// จงกรอก permissionMatrix ให้ครบทุกคู่ role × action (อย่างน้อย 6 แถว)
+// expected ต้องเป็น 'allow' หรือ 'deny' เท่านั้น ห้ามเหลือ TODO
+const permissionMatrix = [
+  { role: 'TODO', action: 'TODO', expected: 'TODO' },
+];
+// WRITE YOUR CODE HERE
+`,
+    validate: (code, log) => {
+      log("🔍 ตรวจ permissionMatrix: ต้องมี role × action และผลลัพธ์ allow/deny...");
+      const s = stripComments(code);
+      const rows = rowsOf(s, 'permissionMatrix').map((r) => ({
+        role: field(r, 'role'),
+        action: field(r, 'action'),
+        expected: field(r, 'expected'),
+      }));
+      if (rows.length < 6) throw new Error('permissionMatrix ต้องมีอย่างน้อย 6 แถว (ตอนนี้ ' + rows.length + ' แถว)');
+      for (const r of rows) {
+        requireFilled(r.role, 'role');
+        requireFilled(r.action, 'action');
+        if (!['allow', 'deny'].includes(r.expected)) throw new Error('expected ต้องเป็น allow หรือ deny เท่านั้น');
+      }
+      const roles = new Set(rows.map((r) => r.role));
+      if (roles.size < 3) throw new Error('ต้องมีอย่างน้อย 3 role ที่แตกต่างกัน');
+      if (!rows.some((r) => r.expected === 'allow') || !rows.some((r) => r.expected === 'deny')) {
+        throw new Error('matrix ต้องมีทั้ง allow และ deny (ทดสอบทั้งสิ่งที่ควรทำได้และไม่ควรทำได้)');
+      }
+      log("✓ permissionMatrix ครบ role × action และมีทั้ง allow/deny");
+    },
+    hint: "เขียน role เป็นแถว action เป็นคอลัมน์ในหัวก่อน แล้วถามว่า 'role นี้ควรทำ action นี้ได้ไหม' ทุกช่อง โดยเฉพาะ action ที่ทำลายข้อมูลอย่าง delete",
+    solution: `const permissionMatrix = [
+  { role: 'admin', action: 'delete user', expected: 'allow' },
+  { role: 'editor', action: 'delete user', expected: 'deny' },
+  { role: 'editor', action: 'edit order', expected: 'allow' },
+  { role: 'viewer', action: 'edit order', expected: 'deny' },
+  { role: 'viewer', action: 'view order', expected: 'allow' },
+  { role: 'guest', action: 'view order', expected: 'deny' },
+];`,
+    theory: `🎯 <strong>เป้าหมาย:</strong> ทดสอบ <strong>Authorization</strong> (ยืนยันว่าคุณทำอะไรได้) อย่างเป็นระบบด้วย <strong>Permission Matrix</strong><br/><br/>
+    📊 <strong>วิธีสร้าง:</strong>
+    <ol>
+      <li>ลิสต์ role ทั้งหมด (เช่น admin, editor, viewer, guest)</li>
+      <li>ลิสต์ action สำคัญ (เช่น view, edit, delete, export)</li>
+      <li>กรอกทุกช่อง role × action ว่า <strong>allow</strong> หรือ <strong>deny</strong> ตามนโยบาย</li>
+      <li>นำ matrix ไปเทียบกับพฤติกรรมจริงของระบบ ช่องที่ไม่ตรง = bug</li>
+    </ol>
+    🧠 <strong>หลัก Least Privilege:</strong> ค่า default ควรเป็น deny ถ้าไม่ได้ระบุ allow ไว้ชัดเจน<br/><br/>
+    🔎 <strong>สิ่งที่ควรหา:</strong> <em>privilege escalation</em> (role ต่ำทำ action ของ role สูงได้) และ <em>horizontal access</em> (ผู้ใช้ A เข้าข้อมูลผู้ใช้ B ได้)<br/><br/>
+    🎓 <strong>มุมมองสอบ:</strong> <em>"วิธีตรวจว่า viewer ลบข้อมูลได้ไหมแบบเป็นระบบ?"</em> ➡️ สร้าง permission matrix แล้วทดสอบทุกช่อง`,
+    example: `// หนึ่งแถวของ matrix
+{ role: 'viewer', action: 'delete user', expected: 'deny' }
+// ถ้าจริงระบบตอบสำเร็จ => ถือเป็น bug (privilege escalation)`,
+    task: `จงกรอก <code>permissionMatrix</code> อย่างน้อย 6 แถว โดยต้องมีอย่างน้อย 3 role, แต่ละแถวมี <code>expected</code> เป็น <code>'allow'</code> หรือ <code>'deny'</code> และต้องมีทั้งสองค่า`
+  },
+
+  // ==========================================
+  // MODULE 3: INJECTION, CLIENT-SIDE & TOOLS
+  // ==========================================
+  {
+    id: "idor_bola_manual_check",
+    meta: "QA Security (non-coding) · โมดูล 3: Injection, Client-side & Tools",
+    title: "IDOR / BOLA: ทดสอบด้วยการเปลี่ยน ID ด้วยมือ",
+    template: `// สถานการณ์: หน้า "ดูคำสั่งซื้อ" ใช้ order ID บน URL เช่น /orders/1001
+// จงเขียนขั้นตอน manual test ใน idorSteps (อย่างน้อย 5 ขั้นตอน) เพื่อตรวจ IDOR/BOLA
+// แทนที่ 'TODO' ทุกตัว แล้วห้ามเหลือ TODO
+const idorSteps = [
+  'TODO',
+];
+// WRITE YOUR CODE HERE
+`,
+    validate: (code, log) => {
+      log("🔍 ตรวจ idorSteps: ต้องมีขั้นตอนเปลี่ยน ID โดยใช้บัญชีอีกคนและระบุผลที่คาดหวัง...");
+      const s = stripComments(code);
+      const items = filledItems(s, 'idorSteps', 5, 'idorSteps');
+      requireAll(items.join(' | '), [
+        [/\bID\b|หมายเลข|identifier/i, 'ต้องระบุว่าทดสอบ ID ตัวไหน (เช่น order ID บน URL)'],
+        [/เปลี่ยน|change|modify|แก้|แทน/i, 'ต้องมีขั้นตอนเปลี่ยนค่า ID'],
+        [/ผู้ใช้อื่น|another user|บัญชีอื่น|attacker|account อื่น|2 account|สอง account|บัญชีที่สอง|ผู้ใช้ B|user B|second account/i, 'ต้องใช้บัญชีอีกคน (ผู้ใช้ B) ทดสอบการเข้าถึงข้ามผู้ใช้'],
+        [/403|401|404|expected|คาดหวัง|ควร/i, 'ต้องระบุผลที่คาดหวัง เช่น 403 หรือ 404'],
+        [/DevTools|Postman|URL|Network/i, 'ต้องระบุเครื่องมือหรือตำแหน่งที่ทำ (DevTools, Postman หรือ URL)'],
+      ]);
+      log("✓ idorSteps ครอบคลุมการเปลี่ยน ID, บัญชีอีกคน, ผลที่คาดหวัง และเครื่องมือ");
+    },
+    hint: "ล็อกอินเป็นผู้ใช้ A ดู order ของ A แล้วคัดลอก ID ไปใส่ใน URL ตอนล็อกอินเป็นผู้ใช้ B จากนั้นดูว่า response เป็น 403/404 หรือ 200",
+    solution: `const idorSteps = [
+  'ล็อกอินเป็นผู้ใช้ A แล้วเปิด order ของ A และจด order ID จาก URL (เช่น 1001)',
+  'ล็อกอินเป็นผู้ใช้ B ในอีก browser หรือ private window (บัญชีอื่น ไม่ใช่ผู้ใช้เดียวกับ A)',
+  'ใช้ DevTools หรือ URL เปลี่ยนค่า order ID ของ B ให้เป็น 1001 ที่เป็นของ A',
+  'ส่ง request ทั้งหน้าเว็บหรือใน Postman แล้วดูผลลัพธ์ใน Network tab',
+  'คาดหวังว่าระบบจะตอบ 403 หรือ 404 ถ้า 200 และแสดงข้อมูลของ A ถือเป็น IDOR/BOLA',
+];`,
+    theory: `🎯 <strong>เป้าหมาย:</strong> ตรวจ <strong>IDOR</strong> (Insecure Direct Object Reference) หรือชื่อใหม่ <strong>BOLA</strong> (Broken Object Level Authorization) ที่อยู่ใน OWASP API Top 10 ได้ด้วยมือ<br/><br/>
+    🔁 <strong>แนวคิด:</strong> ระบบอ้างอิง object ด้วย ID (เช่น <code>/orders/1001</code>) แต่ไม่ตรวจว่า ID นั้นเป็นของผู้ใช้ที่ล็อกอินอยู่หรือไม่<br/><br/>
+    🧪 <strong>ขั้นตอน manual (ไม่ต้องเขียนโค้ด):</strong>
+    <ol>
+      <li>สร้าง 2 บัญชี (A และ B) ในระบบทดสอบ</li>
+      <li>ทำ action กับ object ของ A แล้วจด ID จาก URL หรือ response</li>
+      <li>login เป็น B แล้วส่ง request ที่ใช้ ID ของ A (แก้ใน URL, DevTools หรือ Postman)</li>
+      <li>เทียบผล: ควรได้ 403/404 ถ้าได้ข้อมูลจริง = bug</li>
+    </ol>
+    🔢 <strong>ตัวอย่างที่ต้องลอง:</strong> ID ที่เป็นตัวเลขต่อเนื่อง (เดา ID ถัดไปได้), UUID ที่หาเจอในหน้าอื่น, ID ใน body หรือ header<br/><br/>
+    ⚠️ <strong>ข้อควรระวัง:</strong> ทดสอบเฉพาะข้อมูลในบัญชีทดสอบของตัวเอง และไม่ดึงข้อมูลส่วนบุคคลของผู้อื่นออกมาเก็บ<br/><br/>
+    🎓 <strong>มุมมองสอบ:</strong> <em>"การใช้ UUID แทนเลข 1, 2, 3 แก้ IDOR ได้ไหม?"</em> ➡️ ไม่ได้ทั้งหมด UUID ช่วยลดการเดา แต่การตรวจสิทธิ์ฝั่ง server ต่างหากคือวิธีแก้`,
+    example: `// GET /orders/1001  (ล็อกอินเป็นผู้ใช้ B, order 1001 เป็นของ A)
+// คาดหวัง: 403 Forbidden หรือ 404 Not Found
+// จริงถ้าเป็น 200 พร้อมข้อมูล => IDOR/BOLA`,
+    task: `จงเขียนขั้นตอน manual test อย่างน้อย 5 ขั้นตอนใน <code>idorSteps</code> โดยต้องมีการเปลี่ยน ID, ใช้บัญชีอีกคน, ระบุผลที่คาดหวัง และระบุเครื่องมือที่ใช้ แล้วแทนที่ <code>'TODO'</code> ทั้งหมด`
+  },
+  {
+    id: "xss_injection_manual_probes",
+    meta: "QA Security (non-coding) · โมดูล 3: Injection, Client-side & Tools",
+    title: "XSS & Injection: Probe ที่ปลอดภัยและสิ่งที่ต้องสังเกต",
+    template: `// สถานการณ์: ทดสอบช่องค้นหาและ header บนเว็บบล็อกของทีม (staging)
+// จงกรอก probes อย่างน้อย 3 รายการ โดยแต่ละรายการมี where, payload, observe
+// payload ต้องเป็น "marker ปลอดภัย" เช่น qa-probe ไม่ใช่โค้ดที่ดึง cookie หรือเรียก alert
+// แทนที่ 'TODO' ทุกตัว แล้วห้ามเหลือ TODO
+const probes = [
+  { where: 'TODO', payload: 'TODO', observe: 'TODO' },
+];
+// WRITE YOUR CODE HERE
+`,
+    validate: (code, log) => {
+      log("🔍 ตรวจ probes: ต้องใช้ marker ปลอดภัยและระบุสิ่งที่ต้องสังเกต...");
+      const s = stripComments(code);
+      const rows = rowsOf(s, 'probes');
+      if (rows.length < 3) throw new Error('probes ต้องมีอย่างน้อย 3 รายการ (ตอนนี้ ' + rows.length + ')');
+      for (const r of rows) {
+        const where = field(r, 'where');
+        const payload = field(r, 'payload');
+        const observe = field(r, 'observe');
+        requireFilled(where, 'where');
+        requireFilled(payload, 'payload');
+        requireFilled(observe, 'observe');
+        if (!/qa-probe|canary|marker/i.test(payload)) {
+          throw new Error('payload ต้องเป็น marker ปลอดภัย (เช่น qa-probe) ไม่ใช่ payload ที่รันโค้ดจริง');
+        }
+        if (/alert\(|document\.cookie|fetch\(|<script/i.test(payload)) {
+          throw new Error('payload ไม่ปลอดภัย: ห้ามใช้ script ที่ดึง cookie, เรียก alert หรือส่งข้อมูลออกไปภายนอก');
+        }
+        if (!/encode|escape|DOM|เข้ารหัส|render|สะท้อน|reflect/i.test(observe)) {
+          throw new Error('observe ต้องบอกว่าต้องดูว่า marker ถูกสะท้อนแบบ encode/escape หรือไม่ (เช่น ดูใน DOM)');
+        }
+      }
+      log("✓ probes ปลอดภัยและมีจุดที่ต้องสังเกตครบทุกรายการ");
+    },
+    hint: "ใช้ marker เช่น qa-probe-123 แล้วค้นใน page source และ DOM (Elements tab) ดูว่าถูกแสดงตรง ๆ หรือถูก encode เช่น &lt; ซึ่งเป็นสัญญาณดี",
+    solution: `const probes = [
+  { where: 'ช่องค้นหา (search box)', payload: '"><qa-probe>1', observe: 'ดูใน DOM (Elements tab) ว่า marker ถูก encode หรือถูกแทรกเป็น tag ใหม่' },
+  { where: 'URL query ?q=', payload: 'canary-qa-probe-123', observe: 'ดูว่าค่าสะท้อนในหน้าไหม และอยู่ใน attribute หรือ text ที่ถูก escape หรือไม่' },
+  { where: 'User-Agent header (ผ่าน Postman)', payload: 'marker-qa-probe-ua', observe: 'ดูว่า header ถูกแสดงในหน้า admin/log หรือไม่ และถูก encode ตอน render หรือไม่' },
+];`,
+    theory: `🎯 <strong>เป้าหมาย:</strong> ทดสอบ <strong>XSS</strong> (Cross-Site Scripting) และ <strong>Injection</strong> แบบ manual ด้วย <strong>safe probe</strong> คือ marker ที่ไม่ทำอันตราย<br/><br/>
+    🧪 <strong>หลักการ probe:</strong>
+    <ul>
+      <li>ใช้ marker ที่ค้นหาได้ เช่น <code>qa-probe-123</code></li>
+      <li>ดูว่า marker <strong>ถูกสะท้อน (reflect)</strong> ที่ไหน ใน text, attribute, JavaScript หรือ URL</li>
+      <li>ดูว่าถูก <strong>encode/escape</strong> หรือไม่ (เช่น <code>&amp;lt;</code> แทน <code>&lt;</code> ตัวจริง) ถ้าไม่ถูก encode อาจเป็น XSS</li>
+    </ul>
+    🚫 <strong>สิ่งที่ไม่ทำ:</strong> ไม่ใช้ payload ที่เรียก alert, ดึง cookie, หรือส่งข้อมูลออก เพราะเป็นการโจมตีจริง และไม่จำเป็นต่อการพิสูจน์ช่องโหว่<br/><br/>
+    🗺️ <strong>จุดที่ควรลอง:</strong> search box, query parameter, header ที่ถูกแสดงในหน้า admin/log, ชื่อไฟล์ที่อัปโหลด<br/><br/>
+    🎓 <strong>มุมมองสอบ:</strong> <em>"วิธีป้องกัน XSS ฝั่ง server คืออะไร?"</em> ➡️ output encoding ตามบริบท (HTML, attribute, JS) และ Content-Security-Policy (CSP) เป็นชั้นเสริม`,
+    example: `// safe probe ที่ใช้บ่อย
+// payload: qa-probe-7f3a
+// ผลที่ควรเห็นใน DOM: ข้อความ qa-probe-7f3a อยู่ใน text node และไม่มี tag ใหม่`,
+    task: `จงกรอก <code>probes</code> อย่างน้อย 3 รายการ โดยแต่ละรายการมี <code>where</code>, <code>payload</code> (ต้องมี marker เช่น qa-probe และห้ามมี script อันตราย) และ <code>observe</code> (ต้องบอกว่าดู encode/escape ใน DOM) แล้วแทนที่ <code>'TODO'</code> ทั้งหมด`
+  },
+  {
+    id: "devtools_security_checks",
+    meta: "QA Security (non-coding) · โมดูล 3: Injection, Client-side & Tools",
+    title: "Browser DevTools: ตรวจ Cookie, Header, Storage และ Network",
+    template: `// สถานการณ์: เปิด DevTools บนหน้า login ของ staging แล้วต้องตรวจอะไรบ้าง
+// จงกรอก devtoolsChecks อย่างน้อย 5 รายการ ให้ครอบคลุม:
+// HttpOnly, Secure, SameSite, Content-Security-Policy, X-Frame-Options,
+// localStorage/sessionStorage, และ Network tab (Set-Cookie / Response Headers)
+// แทนที่ 'TODO' ทุกตัว แล้วห้ามเหลือ TODO
+const devtoolsChecks = [
+  'TODO',
+];
+// WRITE YOUR CODE HERE
+`,
+    validate: (code, log) => {
+      log("🔍 ตรวจ devtoolsChecks: ต้องครอบคลุม cookie flags, headers, storage และ network...");
+      const s = stripComments(code);
+      const items = filledItems(s, 'devtoolsChecks', 5, 'devtoolsChecks');
+      requireAll(items.join(' | '), [
+        [/HttpOnly/i, 'ต้องตรวจ cookie flag HttpOnly'],
+        [/\bSecure\b/i, 'ต้องตรวจ cookie flag Secure'],
+        [/SameSite/i, 'ต้องตรวจ cookie flag SameSite'],
+        [/Content-Security-Policy|CSP/i, 'ต้องตรวจ header Content-Security-Policy'],
+        [/X-Frame-Options|frame-ancestors/i, 'ต้องตรวจการป้องกัน clickjacking (X-Frame-Options หรือ frame-ancestors)'],
+        [/localStorage|sessionStorage|Application/i, 'ต้องตรวจ storage (localStorage/sessionStorage ใน Application tab)'],
+        [/Set-Cookie|Response Headers|Network/i, 'ต้องตรวจ Network tab / Set-Cookie ใน response'],
+      ]);
+      log("✓ devtoolsChecks ครอบคลุม cookie, headers, storage และ network");
+    },
+    hint: "เปิด DevTools (Cmd+Option+I) แล้วไปที่ Application tab (Cookies, Storage) และ Network tab (คลิก request แล้วดู Response Headers)",
+    solution: `const devtoolsChecks = [
+  'Application > Cookies: session cookie ต้องมี HttpOnly เพื่อไม่ให้ JavaScript อ่านได้',
+  'Application > Cookies: ต้องมี Secure เมื่อใช้ HTTPS และมี SameSite (Lax หรือ Strict)',
+  'Network > Response Headers: ตรวจว่ามี Content-Security-Policy ที่ไม่เปิดกว้างเกินไป',
+  'Network > Response Headers: มี X-Frame-Options หรือ frame-ancestors ใน CSP เพื่อกัน clickjacking',
+  'Application > Local Storage: ไม่ควรเก็บ token หรือข้อมูลลับที่ใช้ได้ยาวนาน',
+  'Network > Set-Cookie: ตรวจว่า login response ส่ง cookie ใหม่และ flag ครบ',
+];`,
+    theory: `🎯 <strong>เป้าหมาย:</strong> ใช้ <strong>Browser DevTools</strong> ตรวจความปลอดภัยโดยไม่ต้องเขียนโค้ด<br/><br/>
+    🍪 <strong>Application tab → Cookies:</strong>
+    <ul>
+      <li><strong>HttpOnly:</strong> JavaScript อ่าน cookie ไม่ได้ (ลดผลของ XSS)</li>
+      <li><strong>Secure:</strong> ส่ง cookie เฉพาะ HTTPS</li>
+      <li><strong>SameSite:</strong> ควบคุมการส่ง cookie ข้ามเว็บ (ช่วยลด CSRF)</li>
+    </ul>
+    📦 <strong>Application tab → Storage:</strong> localStorage/sessionStorage ไม่ควรเก็บ token ที่ใช้ได้นาน เพราะ XSS อ่านได้<br/><br/>
+    🌐 <strong>Network tab:</strong> คลิก request แล้วดู <em>Response Headers</em> เช่น <code>Set-Cookie</code>, <code>Content-Security-Policy</code>, <code>X-Frame-Options</code><br/><br/>
+    🔎 <strong>Console tab:</strong> ดู error เรื่อง CSP violation ซึ่งเป็นสัญญาณว่ามี inline script ที่ถูกบล็อก<br/><br/>
+    🎓 <strong>มุมมองสอบ:</strong> <em>"cookie ที่ไม่มี HttpOnly เสี่ยงอย่างไร?"</em> ➡️ ถ้ามี XSS สคริปต์จะอ่าน session cookie ได้`,
+    example: `// ตัวอย่าง Set-Cookie ที่ดี
+// Set-Cookie: session=...; HttpOnly; Secure; SameSite=Lax; Path=/`,
+    task: `จงกรอก <code>devtoolsChecks</code> อย่างน้อย 5 รายการ ให้ครอบคลุม HttpOnly, Secure, SameSite, CSP, X-Frame-Options, storage และ Network/Set-Cookie แล้วแทนที่ <code>'TODO'</code> ทั้งหมด`
+  },
+  {
+    id: "postman_api_security_checks",
+    meta: "QA Security (non-coding) · โมดูล 3: Injection, Client-side & Tools",
+    title: "API Security ด้วย Postman: Missing Auth, Verb Tampering, Mass Assignment",
+    template: `// สถานการณ์: collection Postman ของ API orders บน staging
+// จงกรอก apiChecks อย่างน้อย 4 รายการ ให้ครอบคลุม 3 เรื่อง:
+// (1) missing auth: ไม่แนบ token, (2) verb tampering: เปลี่ยน method, (3) mass assignment: ส่งฟิลด์ที่ไม่ควรแก้ เช่น isAdmin
+// แทนที่ 'TODO' ทุกตัว แล้วห้ามเหลือ TODO
+const apiChecks = [
+  'TODO',
+];
+// WRITE YOUR CODE HERE
+`,
+    validate: (code, log) => {
+      log("🔍 ตรวจ apiChecks: ต้องครอบคลุม missing auth, verb tampering และ mass assignment...");
+      const s = stripComments(code);
+      const items = filledItems(s, 'apiChecks', 4, 'apiChecks');
+      requireAll(items.join(' | '), [
+        [/Authorization|token|ไม่แนบ|no auth|without|missing/i, 'ต้องมีการทดสอบ missing auth (ไม่แนบ token)'],
+        [/PUT|PATCH|DELETE|HEAD|verb|method/i, 'ต้องมีการทดสอบ verb tampering (เปลี่ยน HTTP method)'],
+        [/mass assignment|isAdmin|role|ฟิลด์|field/i, 'ต้องมีการทดสอบ mass assignment (ส่งฟิลด์ที่ไม่ควรแก้)'],
+        [/401|403|expected|คาดหวัง|ควร/i, 'ต้องระบุผลที่คาดหวัง เช่น 401 หรือ 403'],
+      ]);
+      log("✓ apiChecks ครอบคลุม missing auth, verb tampering, mass assignment และผลที่คาดหวัง");
+    },
+    hint: "ใน Postman ให้ลบ Authorization header แล้วส่งซ้ำ, เปลี่ยน GET เป็น DELETE ดูว่าระบบยังตอบสำเร็จไหม, และเพิ่มฟิลด์ isAdmin ลงใน body ตอนสร้างหรือแก้ไขผู้ใช้",
+    solution: `const apiChecks = [
+  'Missing auth: ส่ง GET /orders โดยไม่แนบ Authorization header คาดหวัง 401',
+  'Verb tampering: ลองส่ง DELETE หรือ PUT ไปที่ endpoint ที่ควรเป็น GET-only คาดหวัง 405 หรือ 403',
+  'Mass assignment: ส่ง PATCH /users/me พร้อมฟิลด์ isAdmin: true และ role: admin คาดหวังว่าระบบจะ ignore หรือ 403',
+  'Missing auth on delete: ส่ง DELETE /orders/1001 โดยไม่มี token คาดหวัง 401 และข้อมูลยังอยู่',
+];`,
+    theory: `🎯 <strong>เป้าหมาย:</strong> ตรวจ API ด้วย <strong>Postman</strong> แบบ manual โดยไม่ต้องเขียนสคริปต์<br/><br/>
+    🔐 <strong>1. Missing auth:</strong> ลบ <code>Authorization</code> header แล้วส่งซ้ำ endpoint ที่ควรต้อง login ต้องได้ 401 เสมอ<br/>
+    🔁 <strong>2. Verb tampering:</strong> เปลี่ยน method (GET → PUT, DELETE, PATCH) ระบบบางตัวตรวจสิทธิ์เฉพาะ method ที่คาดไว้ ทำให้ method อื่นหลุด<br/>
+    🧱 <strong>3. Mass assignment:</strong> ส่งฟิลด์ที่ frontend ไม่ได้ให้แก้ (เช่น <code>isAdmin</code>, <code>role</code>, <code>price</code>) ถ้า server รับและบันทึกจริงคือ bug<br/><br/>
+    📝 <strong>วิธีบันทึกผล:</strong> เก็บ request, response status, และ body ของแต่ละ case เป็นหลักฐาน<br/><br/>
+    🎓 <strong>มุมมองสอบ:</strong> <em>"ทำไม API ที่ซ่อนปุ่มใน UI แล้วยังไม่ปลอดภัย?"</em> ➡️ ผู้โจมตีเรียก API ตรง ๆ ได้ ต้องตรวจสิทธิ์ฝั่ง server`,
+    example: `// Postman: DELETE /orders/1001 (ไม่มี Authorization header)
+// ผลที่ควรได้: 401 Unauthorized
+// ถ้าได้ 200 => bug (missing authentication)`,
+    task: `จงกรอก <code>apiChecks</code> อย่างน้อย 4 รายการ ให้ครอบคลุม missing auth, verb tampering และ mass assignment พร้อมระบุผลที่คาดหวัง แล้วแทนที่ <code>'TODO'</code> ทั้งหมด`
+  },
+
+  // ==========================================
+  // MODULE 4: REPORTING & RELEASE
+  // ==========================================
+  {
+    id: "security_scenario_bug_report",
+    meta: "QA Security (non-coding) · โมดูล 4: รายงานและการปล่อยงาน",
+    title: "Security Bug Report: เขียนรายงานที่ Dev แก้ได้ทันที",
+    template: `// สถานการณ์: คุณพบว่าผู้ใช้ A เปิดคำสั่งซื้อของผู้ใช้ B ได้
+// จงกรอก bugReport ให้ครบ: title, severity (Critical/High/Medium/Low),
+// stepsToReproduce อย่างน้อย 3 ขั้น, evidence, expected, actual
+// แทนที่ 'TODO' ทุกตัว แล้วห้ามเหลือ TODO
+const bugReport = {
+  title: 'TODO',
+  severity: 'TODO',
+  stepsToReproduce: [
+    'TODO',
+  ],
+  evidence: 'TODO',
+  expected: 'TODO',
+  actual: 'TODO',
+};
+// WRITE YOUR CODE HERE
+`,
+    validate: (code, log) => {
+      log("🔍 ตรวจ bugReport: ต้องมี severity ที่ถูกต้อง, steps ที่ทำซ้ำได้ และหลักฐาน...");
+      const s = stripComments(code);
+      blockOf(s, 'bugReport');
+      for (const key of ['title', 'evidence', 'expected', 'actual']) {
+        requireFilled(stringProp(s, key), key);
+      }
+      const sev = stringProp(s, 'severity');
+      if (!/^(Critical|High|Medium|Low)$/.test(sev || '')) {
+        throw new Error('severity ต้องเป็น Critical, High, Medium หรือ Low เท่านั้น');
+      }
+      const stepsBlock = (s.match(/stepsToReproduce\s*:\s*\[([\s\S]*?)\]/) || [])[1];
+      if (stepsBlock === undefined) throw new Error('ไม่พบ stepsToReproduce');
+      const steps = quotedStrings(stepsBlock).filter((x) => x.trim() && !/TODO/.test(x));
+      if (steps.length < 3) throw new Error('stepsToReproduce ต้องมีอย่างน้อย 3 ขั้นที่กรอกแล้ว');
+      log("✓ bugReport ครบ severity ที่ถูกต้อง, steps และ evidence");
+    },
+    hint: "title ควรบอกผลกระทบ (ใคร เห็นอะไร), steps ต้องทำซ้ำได้จากศูนย์, evidence คือสิ่งที่เห็นจริง (screenshot, response status) โดยไม่ใส่ข้อมูลส่วนบุคคลของจริง",
+    solution: `const bugReport = {
+  title: 'IDOR: ผู้ใช้ A เข้าดูคำสั่งซื้อของผู้ใช้ B ได้โดยเปลี่ยน order ID บน URL',
+  severity: 'High',
+  stepsToReproduce: [
+    'ล็อกอินเป็นผู้ใช้ A แล้วเปิด order ของ A และจด order ID',
+    'ล็อกอินเป็นผู้ใช้ B ในอีก browser',
+    'เปลี่ยน URL ของ B เป็น /orders/<order ID ของ A> แล้วกด Enter',
+    'สังเกตผลที่หน้าและใน Network tab',
+  ],
+  evidence: 'ภาพหน้าจอ และ response status 200 พร้อมข้อมูลคำสั่งซื้อ (ปกปิดข้อมูลส่วนบุคคลในรายงาน)',
+  expected: 'ระบบควรตอบ 403 หรือ 404 เพราะ order นี้ไม่ใช่ของผู้ใช้ B',
+  actual: 'ระบบตอบ 200 และแสดงข้อมูลคำสั่งซื้อของผู้ใช้ A',
+};`,
+    theory: `🎯 <strong>เป้าหมาย:</strong> เขียน <strong>security bug report</strong> ที่ทำให้ Dev ทำซ้ำและแก้ได้ในครั้งเดียว<br/><br/>
+    📋 <strong>องค์ประกอบ 6 ส่วน:</strong>
+    <ul>
+      <li><strong>Title:</strong> บอกช่องโหว่และผลกระทบ เช่น "IDOR: ผู้ใช้ A เห็นคำสั่งซื้อของ B"</li>
+      <li><strong>Severity:</strong> Critical / High / Medium / Low ตามผลกระทบและความยากในการโจมตี (ใช้ CVSS เป็นแนวทางได้)</li>
+      <li><strong>Steps to reproduce:</strong> ทำซ้ำได้จากศูนย์ ระบุบัญชีและค่าที่ใช้</li>
+      <li><strong>Evidence:</strong> screenshot, response status, log ที่ปกปิดข้อมูลส่วนบุคคล</li>
+      <li><strong>Expected vs Actual:</strong> ควรเป็นอย่างไร และจริง ๆ เป็นอย่างไร</li>
+    </ul>
+    🚦 <strong>Severity แบบง่าย:</strong> Critical = เข้าถึงข้อมูลลับ/ควบคุมระบบได้ทันที, High = ข้อมูลของผู้ใช้คนอื่นรั่ว, Medium = ต้องมีเงื่อนไขพิเศษ, Low = กระทบน้อยหรือจำกัด<br/><br/>
+    🎓 <strong>มุมมองสอบ:</strong> <em>"bug report ที่ดีต่างจากที่ไม่ดีอย่างไร?"</em> ➡️ ที่ดีทำซ้ำได้ มีหลักฐาน และบอก expected กับ actual ชัดเจน`,
+    example: `severity: 'Critical'
+// ใช้เมื่อ: ผู้โจมตีที่ไม่ได้ login เข้าถึงข้อมูลลับได้`,
+    task: `จงกรอก <code>bugReport</code> ให้ครบ โดย severity ต้องเป็น Critical, High, Medium หรือ Low, <code>stepsToReproduce</code> อย่างน้อย 3 ขั้น และ title, evidence, expected, actual ต้องไม่เป็น TODO`
+  },
+  {
+    id: "risk_based_release_security",
+    meta: "QA Security (non-coding) · โมดูล 4: รายงานและการปล่อยงาน",
+    title: "Security ใน Release Checklist: จัดลำดับความเสี่ยง (Risk-Based)",
+    template: `// สถานการณ์: จะปล่อยเวอร์ชันใหม่ของระบบ order ภายใน 2 วัน จงกรอก releaseChecklist
+// อย่างน้อย 5 รายการ โดยแต่ละรายการมี item, risk (High/Medium/Low) และ owner
+// ต้องครอบคลุม: auth/login, access control, dependency, header/config, logging
+// ต้องมีอย่างน้อย 1 รายการที่ risk เป็น High แทนที่ 'TODO' ทุกตัว แล้วห้ามเหลือ TODO
+const releaseChecklist = [
+  { item: 'TODO', risk: 'TODO', owner: 'TODO' },
+];
+// WRITE YOUR CODE HERE
+`,
+    validate: (code, log) => {
+      log("🔍 ตรวจ releaseChecklist: ต้องครอบคลุมพื้นที่สำคัญและจัดลำดับความเสี่ยง...");
+      const s = stripComments(code);
+      const rows = rowsOf(s, 'releaseChecklist').map((r) => ({
+        item: field(r, 'item'),
+        risk: field(r, 'risk'),
+        owner: field(r, 'owner'),
+      }));
+      if (rows.length < 5) throw new Error('releaseChecklist ต้องมีอย่างน้อย 5 รายการ (ตอนนี้ ' + rows.length + ')');
+      for (const r of rows) {
+        requireFilled(r.item, 'item');
+        if (!r.owner.trim() || /TODO/.test(r.owner)) throw new Error('owner ยังไม่ได้กรอก');
+        if (!['High', 'Medium', 'Low'].includes(r.risk)) throw new Error('risk ต้องเป็น High, Medium หรือ Low');
+      }
+      if (!rows.some((r) => r.risk === 'High')) throw new Error('ต้องมีอย่างน้อย 1 รายการที่ risk เป็น High');
+      requireAll(rows.map((r) => r.item).join(' | '), [
+        [/auth|login|รหัสผ่าน|session/i, 'ต้องมีรายการเรื่อง auth/login/session'],
+        [/access|authorization|สิทธิ์|IDOR/i, 'ต้องมีรายการเรื่อง access control'],
+        [/dependenc|SCA|library|npm audit|ไลบรารี/i, 'ต้องมีรายการเรื่อง dependency/library'],
+        [/header|config|CORS|CSP/i, 'ต้องมีรายการเรื่อง header หรือ config'],
+        [/log|monitor|บันทึก/i, 'ต้องมีรายการเรื่อง logging/monitoring'],
+      ]);
+      log("✓ releaseChecklist ครอบคลุมพื้นที่สำคัญและมี risk High อย่างน้อย 1 รายการ");
+    },
+    hint: "เริ่มจากสิ่งที่ถ้าพังแล้วกระทบผู้ใช้มากที่สุดเป็น High (เช่น access control, login) แล้วค่อยลำดับลงมาตาม likelihood × impact",
+    solution: `const releaseChecklist = [
+  { item: 'ทดสอบ auth/login และ session timeout ตาม checklist', risk: 'High', owner: 'QA' },
+  { item: 'ทดสอบ access control ด้วย permission matrix และ IDOR ทุก endpoint ใหม่', risk: 'High', owner: 'QA' },
+  { item: 'รัน npm audit หรือ SCA เช็ก dependency ที่มีช่องโหว่ใหม่', risk: 'Medium', owner: 'Dev' },
+  { item: 'ตรวจ header และ config เช่น CSP, CORS ไม่เปิดกว้างเกินไปใน production', risk: 'Medium', owner: 'DevOps' },
+  { item: 'ตรวจว่า log ไม่มีรหัสผ่านหรือ token และมี alert เมื่อ login ผิดหลายครั้ง', risk: 'Low', owner: 'Dev' },
+];`,
+    theory: `🎯 <strong>เป้าหมาย:</strong> นำ security เข้าไปใน <strong>release checklist</strong> โดยเลือกสิ่งที่ต้องทดสอบด้วย <strong>Risk-Based Testing</strong> เพราะเวลามีจำกัด<br/><br/>
+    ⚖️ <strong>สูตรคร่าว ๆ:</strong> <code>Risk = Likelihood × Impact</code> (โอกาสเกิด × ความเสียหาย)<br/>
+    • <strong>High:</strong> login, access control, payment, ข้อมูลส่วนบุคคล, feature ใหม่ที่แตะสิทธิ์<br/>
+    • <strong>Medium:</strong> dependency, header/config, CORS/CSP<br/>
+    • <strong>Low:</strong> ข้อความแสดงผลทั่วไป หรือ feature ที่ไม่แตะข้อมูลลับ<br/><br/>
+    📦 <strong>Security ใน release:</strong> รันเฉพาะ test ที่เกี่ยวกับการเปลี่ยนแปลงรอบนี้ (regression ด้านสิทธิ์), เช็ก dependency, เช็ก config ของ production และ log ก่อนปล่อย<br/>
+    👤 <strong>Owner:</strong> ทุกรายการต้องมีคนรับผิดชอบ เพื่อไม่ให้หลุดหลังปล่อยงาน<br/><br/>
+    🎓 <strong>มุมมองสอบ/สัมภาษณ์:</strong> <em>"ถ้าเหลือเวลาทดสอบ 2 ชั่วโมง จะทดสอบอะไรก่อน?"</em> ➡️ สิ่งที่ risk สูงสุดและเปลี่ยนใหม่ในรอบนี้ เช่น access control และ login`,
+    example: `{ item: 'ตรวจ IDOR บน endpoint /orders ใหม่', risk: 'High', owner: 'QA' }`,
+    task: `จงกรอก <code>releaseChecklist</code> อย่างน้อย 5 รายการ แต่ละรายการมี item, risk (High/Medium/Low) และ owner โดยต้องครอบคลุม auth, access control, dependency, header/config และ logging และมี risk High อย่างน้อย 1 รายการ`
+  },
 ];
 
 // Application state

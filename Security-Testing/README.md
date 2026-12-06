@@ -6,7 +6,7 @@ Interactive, in-browser cybersecurity and application security course designed f
 
 ---
 
-## Curriculum Overview (9 Modules, 42 Interactive Lessons)
+## Curriculum Overview (10 Modules, 52 Interactive Lessons)
 
 ### Module 1: Cybersecurity Fundamentals & Threat Modeling (Security+ Core)
 1. **`cia_triad_zero_trust`** — CIA Triad (Confidentiality, Integrity, Availability) & Zero Trust Architecture (Verify Explicitly, Least Privilege, Assume Breach).
@@ -68,10 +68,23 @@ Interactive, in-browser cybersecurity and application security course designed f
 41. **`ai_prompt_injection_defense`** — Securing AI (OWASP LLM Top 10): defend against prompt injection when feeding attacker-controlled logs/data into an LLM.
 42. **`ai_detection_rule_validation`** — Detection-as-Code: validate AI-generated detection rules (bad regex, catch-all, false negatives/positives) before deploying to production.
 
+### Module 10: QA Security (non-coding) for Manual / Functional QA
+Exercises fill in a structured artifact (checklist, matrix, probe list, bug report), not program logic. `validate()` checks structure and concepts only.
+43. **`owasp_top10_mental_model`** — OWASP Top 10 as a list of questions a tester asks the system.
+44. **`attack_surface_where_to_look`** — Attack surface: inputs, URL/query, headers, cookies and file uploads.
+45. **`auth_testing_checklist`** — Authentication checklist: password policy, lockout, reset flow, MFA, session timeout and logout.
+46. **`authz_permission_matrix`** — Authorization: role × action permission matrix (allow/deny).
+47. **`idor_bola_manual_check`** — IDOR/BOLA by changing IDs with a second account in DevTools or Postman.
+48. **`xss_injection_manual_probes`** — Safe XSS/injection probes using canary markers only, and what to observe.
+49. **`devtools_security_checks`** — Browser DevTools checks: cookie flags, security headers, storage and network.
+50. **`postman_api_security_checks`** — API checks: missing auth, verb tampering and mass assignment.
+51. **`security_scenario_bug_report`** — Security bug report: severity, repro steps, evidence, expected vs actual.
+52. **`risk_based_release_security`** — Security in the release checklist with risk-based prioritization.
+
 ---
 
 ## Technical Architecture & Testing
 - Pure client-side JavaScript execution with no external backend server.
-- All 42 lessons have strict self-test invariants in `tests/selftest.mjs`:
+- All 52 lessons have strict self-test invariants in `tests/selftest.mjs`:
   - `lesson.validate(lesson.solution)` MUST pass without error.
   - `lesson.validate(lesson.template)` MUST throw an error.
