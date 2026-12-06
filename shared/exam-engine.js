@@ -3,12 +3,13 @@
 //          loaded as its own <script> tag before this file) and grades answers with each
 //          lesson's own validate(), exactly like the per-track sandbox does. No separate grading
 //          logic - this is a thin runner around the same validate() contract every lesson ships.
-//   mcq  - multiple-choice questions from window.MCQ_BANKS (exam/security-plus-mcq.js,
-//          exam/istqb-ctsec-mcq.js). Sampling and grading are pure functions in exam/mcq-logic.js
+//   mcq  - multiple-choice questions from window.MCQ_BANKS (exam/istqb-ctsec-mcq.js,
+//          exam/istqb-ctsta-mcq.js, exam/istqb-ctste-mcq.js, exam/security-plus-mcq.js).
+//          Sampling and grading are pure functions in exam/mcq-logic.js
 //          (window.McqLogic); this file only draws the UI around them.
 
 const EXAM_STATE = {
-  mode: 'code',        // 'code' | 'mcq'
+  mode: 'mcq',         // 'mcq' | 'code'
   mcqBank: null,       // selected bank object from window.MCQ_BANKS
   // code: { trackId, trackTitle, lesson }   mcq: { kind: 'mcq', question, order }
   questions: [],
@@ -45,12 +46,16 @@ function isAnswered(q) {
 
 function getExamMode() {
   const el = document.querySelector('input[name="exam-mode"]:checked');
-  return el ? el.value : 'code';
+  return el ? el.value : 'mcq';
 }
 
 function getSelectedMcqBankId() {
   const el = document.querySelector('input[name="mcq-bank"]:checked');
-  return el ? el.value : 'security-plus';
+  return el ? el.value : 'istqb-ctsec';
+}
+
+function isIstqbBank(bank) {
+  return Boolean(bank && bank.id && bank.id.startsWith('istqb-'));
 }
 
 function getMcqBankObj(bankId) {
@@ -129,11 +134,10 @@ function updateModeUI() {
   if (mcqSetup) mcqSetup.classList.toggle('hidden', !mcq);
 
   const bank = getMcqBankObj();
-  const bankId = bank ? bank.id : 'security-plus';
-  const secPlusNote = document.getElementById('mcq-note-security-plus');
-  const ctSecNote = document.getElementById('mcq-note-istqb-ctsec');
-  if (secPlusNote) secPlusNote.classList.toggle('hidden', bankId !== 'security-plus');
-  if (ctSecNote) ctSecNote.classList.toggle('hidden', bankId !== 'istqb-ctsec');
+  const bankId = bank ? bank.id : 'istqb-ctsec';
+  document.querySelectorAll('[id^="mcq-note-"]').forEach(el => {
+    el.classList.toggle('hidden', el.id !== `mcq-note-${bankId}`);
+  });
 
   const countInput = document.getElementById('question-count');
   const timeInput = document.getElementById('time-limit');
@@ -285,7 +289,7 @@ function renderQuestion(idx) {
     const meta = q.question;
     const domains = (EXAM_STATE.mcqBank && EXAM_STATE.mcqBank.domains) || window.McqLogic.DEFAULT_DOMAINS;
     const domainName = domains[meta.domain] ? domains[meta.domain].name : '';
-    const prefix = EXAM_STATE.mcqBank && EXAM_STATE.mcqBank.id === 'istqb-ctsec' ? 'Chapter' : 'Domain';
+    const prefix = isIstqbBank(EXAM_STATE.mcqBank) ? 'Chapter' : 'Domain';
     if (badge) badge.textContent = `${prefix} ${meta.domain} · ${domainName} · Objective ${meta.objective}`;
     if (title) title.textContent = meta.type === 'multi' ? 'เลือกได้มากกว่า 1 คำตอบ' : 'เลือก 1 คำตอบ';
     if (task) task.textContent = meta.stem;

@@ -17,11 +17,15 @@ vm.createContext(sandbox);
 vm.runInContext(read('exam/mcq-logic.js'), sandbox);
 vm.runInContext(read('exam/security-plus-mcq.js'), sandbox);
 vm.runInContext(read('exam/istqb-ctsec-mcq.js'), sandbox);
+vm.runInContext(read('exam/istqb-ctsta-mcq.js'), sandbox);
+vm.runInContext(read('exam/istqb-ctste-mcq.js'), sandbox);
 
 const L = sandbox.McqLogic;
 const secPlusBank = sandbox.MCQ_BANKS['security-plus'];
 const bank = secPlusBank.questions;
 const ctsecBank = sandbox.MCQ_BANKS['istqb-ctsec'];
+const ctstaBank = sandbox.MCQ_BANKS['istqb-ctsta'];
+const ctsteBank = sandbox.MCQ_BANKS['istqb-ctste'];
 
 // Deterministic PRNG so sampling tests do not flake.
 function seeded(seed) {
@@ -63,6 +67,45 @@ console.log('🧪 Running Security+ & CT-SEC MCQ exam tests...');
     assert.strictEqual(n, expected, `CT-SEC chapter ${ch}: expected ${expected} questions, got ${n}`);
   }
   console.log(`✓ Test 1b: istqb-ctsec bank is well-formed (${ctsecBank.questions.length} questions, all 9 chapters)`);
+
+  const istqbSpecs = [
+    {
+      bank: ctstaBank,
+      id: 'istqb-ctsta',
+      total: 40,
+      single: 33,
+      multi: 7,
+      minutes: 90,
+      chapters: { 1: 6, 2: 6, 3: 10, 4: 6, 5: 7, 6: 5 },
+    },
+    {
+      bank: ctsteBank,
+      id: 'istqb-ctste',
+      total: 40,
+      single: 30,
+      multi: 10,
+      minutes: 75,
+      chapters: { 1: 6, 2: 7, 3: 5, 4: 4, 5: 4, 6: 4, 7: 4, 8: 3, 9: 3 },
+    },
+  ];
+  for (const spec of istqbSpecs) {
+    const probs = L.validateBank(spec.bank);
+    assert.strictEqual(probs.length, 0, `${spec.id} bank has structural problems:\n` + probs.join('\n'));
+    assert.strictEqual(spec.bank.questions.length, spec.total, `${spec.id} total count`);
+    assert.strictEqual(spec.bank.defaultCount, spec.total, `${spec.id} defaultCount`);
+    assert.strictEqual(spec.bank.defaultMinutes, spec.minutes, `${spec.id} defaultMinutes`);
+    const singles = spec.bank.questions.filter((q) => q.type === 'single');
+    const multis = spec.bank.questions.filter((q) => q.type === 'multi');
+    assert.strictEqual(singles.length, spec.single, `${spec.id} single count`);
+    assert.strictEqual(multis.length, spec.multi, `${spec.id} multi count`);
+    assert.ok(singles.every((q) => q.choices.length === 4), `${spec.id} single items must have 4 choices`);
+    assert.ok(multis.every((q) => q.choices.length === 5 && q.answer.length === 2), `${spec.id} multi items must have 5 choices and 2 answers`);
+    for (const [ch, expected] of Object.entries(spec.chapters)) {
+      const n = spec.bank.questions.filter((q) => q.domain === Number(ch)).length;
+      assert.strictEqual(n, expected, `${spec.id} chapter ${ch}: expected ${expected} questions, got ${n}`);
+    }
+    console.log(`✓ Test 1c (${spec.id}): well-formed (${spec.total} questions: ${spec.single} single, ${spec.multi} multi)`);
+  }
 }
 
 // 2. validateBank actually catches the mistakes it claims to.
@@ -169,6 +212,49 @@ console.log('🧪 Running Security+ & CT-SEC MCQ exam tests...');
     assert.strictEqual(count, a45[ch], `built CT-SEC exam chapter ${ch} count mismatch`);
   }
   console.log('✓ Test 6: CT-SEC allocation and exam building follow its 9-chapter weights');
+}
+
+// 7. CT-STA and CT-STE allocation and exam building follow their own chapter weights.
+{
+  const staPlenty = { 1: 20, 2: 20, 3: 20, 4: 20, 5: 20, 6: 20 };
+  const sta40 = L.allocateByDomain(40, staPlenty, ctstaBank.domains);
+  same(sta40, { 1: 6, 2: 6, 3: 10, 4: 6, 5: 7, 6: 5 });
+  const staExam = L.buildMcqExam(ctstaBank, 40, seeded(43));
+  assert.strictEqual(staExam.length, 40);
+  for (let ch = 1; ch <= 6; ch++) {
+    const count = staExam.filter((e) => e.question.domain === ch).length;
+    assert.strictEqual(count, sta40[ch], `built CT-STA exam chapter ${ch} count mismatch`);
+  }
+
+  const stePlenty = { 1: 20, 2: 20, 3: 20, 4: 20, 5: 20, 6: 20, 7: 20, 8: 20, 9: 20 };
+  const ste40 = L.allocateByDomain(40, stePlenty, ctsteBank.domains);
+  same(ste40, { 1: 6, 2: 7, 3: 5, 4: 4, 5: 4, 6: 4, 7: 4, 8: 3, 9: 3 });
+  const steExam = L.buildMcqExam(ctsteBank, 40, seeded(44));
+  assert.strictEqual(steExam.length, 40);
+  for (let ch = 1; ch <= 9; ch++) {
+    const count = steExam.filter((e) => e.question.domain === ch).length;
+    assert.strictEqual(count, ste40[ch], `built CT-STE exam chapter ${ch} count mismatch`);
+  }
+  console.log('✓ Test 7: CT-STA and CT-STE allocation and exam building follow their chapter weights');
+}
+
+// 8. Answer-length giveaway guard: per ISTQB bank, correct choice is strictly longest in <= 40% of single-answer questions.
+{
+  for (const istqbBank of [ctsecBank, ctstaBank, ctsteBank]) {
+    const singles = istqbBank.questions.filter((q) => q.type === 'single');
+    let strictlyLongest = 0;
+    for (const q of singles) {
+      const ansLen = q.choices[q.answer[0]].length;
+      const maxOther = Math.max(...q.choices.filter((_, i) => i !== q.answer[0]).map((c) => c.length));
+      if (ansLen > maxOther) strictlyLongest++;
+    }
+    const ratio = strictlyLongest / singles.length;
+    assert.ok(
+      ratio <= 0.4,
+      `${istqbBank.id}: correct choice is strictly longest in ${strictlyLongest}/${singles.length} (${(ratio * 100).toFixed(1)}%), must be <= 40%`
+    );
+    console.log(`✓ Test 8 (${istqbBank.id}): strictly-longest rate ${strictlyLongest}/${singles.length} (${(ratio * 100).toFixed(1)}%) <= 40%`);
+  }
 }
 
 console.log('🎉 ALL MCQ EXAM TESTS PASSED!');

@@ -127,8 +127,8 @@
       else if (seen.has(q.id)) problems.push(`${tag}: duplicate id`);
       else seen.add(q.id);
       if (!doms[q.domain]) problems.push(`${tag}: invalid domain ${q.domain}`);
-      const objMatch = /^(?:AS-)?(\d+)(?:\.\d+)+$/.exec(q.objective || '');
-      if (!objMatch) problems.push(`${tag}: objective must look like "2.4" or "AS-5.2.2"`);
+      const objMatch = /^(?:(?:AS|STA|STE)-)?(\d+)(?:\.\d+)+$/.exec(q.objective || '');
+      if (!objMatch) problems.push(`${tag}: objective must look like "2.4", "AS-5.2.2", "STA-1.1.1", or "STE-1.1.1"`);
       else if (Number(objMatch[1]) !== q.domain) problems.push(`${tag}: objective ${q.objective} does not belong to domain ${q.domain}`);
       if (q.type !== 'single' && q.type !== 'multi') problems.push(`${tag}: type must be single or multi`);
       if (!q.stem || !q.stem.trim()) problems.push(`${tag}: empty stem`);
