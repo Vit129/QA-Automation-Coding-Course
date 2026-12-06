@@ -2958,7 +2958,7 @@ secureAlternative('ldap');   // => { secure: 'LDAPS', port: 636 }`,
   // ==========================================
   {
     id: "owasp_top10_mental_model",
-    meta: "QA Security (non-coding) · โมดูล 1: แนวคิดและพื้นที่โจมตี",
+    meta: "โมดูล 10: QA Security (non-coding) · แนวคิดและพื้นที่โจมตี",
     title: "OWASP Top 10: โมเดลความคิดสำหรับ Tester (ไม่ต้องเขียนโค้ด)",
     template: `// สถานการณ์: คุณเป็น QA ที่ต้องอธิบาย OWASP Top 10 ให้ทีมเข้าใจ
 // จงกรอก owaspMap โดย value แต่ละตัวคือ "คำถามที่ tester ควรถามระบบ" (1 ประโยค)
@@ -3002,7 +3002,7 @@ const owaspMap = {
   },
   {
     id: "attack_surface_where_to_look",
-    meta: "QA Security (non-coding) · โมดูล 1: แนวคิดและพื้นที่โจมตี",
+    meta: "โมดูล 10: QA Security (non-coding) · แนวคิดและพื้นที่โจมตี",
     title: "Attack Surface: รู้ว่าต้องมองหาจุดไหนในระบบ",
     template: `// สถานการณ์: ระบบ e-commerce ใหม่ของทีม ก่อนเริ่ม security test
 // จงลิสต์ "พื้นที่โจมตี" (attack surface) อย่างน้อย 5 รายการในตัวแปร attackSurface
@@ -3061,7 +3061,7 @@ const attackSurface = [
   // ==========================================
   {
     id: "auth_testing_checklist",
-    meta: "QA Security (non-coding) · โมดูล 2: Authentication & Authorization",
+    meta: "โมดูล 10: QA Security (non-coding) · Authentication & Authorization",
     title: "Authentication Testing: Checklist สำหรับ Login และ Session",
     template: `// สถานการณ์: ทดสอบระบบ login ของแอปธนาคารจำลอง
 // จงเขียนคำอธิบายสิ่งที่ต้องตรวจในแต่ละหัวข้อของ authChecklist (1 ประโยคต่อหัวข้อ)
@@ -3117,7 +3117,7 @@ const authChecklist = {
   },
   {
     id: "authz_permission_matrix",
-    meta: "QA Security (non-coding) · โมดูล 2: Authentication & Authorization",
+    meta: "โมดูล 10: QA Security (non-coding) · Authentication & Authorization",
     title: "Authorization: สร้าง Permission Matrix (Role × Action)",
     template: `// สถานการณ์: ระบบมี role admin, editor, viewer, guest
 // จงกรอก permissionMatrix ให้ครบทุกคู่ role × action (อย่างน้อย 6 แถว)
@@ -3179,7 +3179,7 @@ const permissionMatrix = [
   // ==========================================
   {
     id: "idor_bola_manual_check",
-    meta: "QA Security (non-coding) · โมดูล 3: Injection, Client-side & Tools",
+    meta: "โมดูล 10: QA Security (non-coding) · Injection, Client-side & Tools",
     title: "IDOR / BOLA: ทดสอบด้วยการเปลี่ยน ID ด้วยมือ",
     template: `// สถานการณ์: หน้า "ดูคำสั่งซื้อ" ใช้ order ID บน URL เช่น /orders/1001
 // จงเขียนขั้นตอน manual test ใน idorSteps (อย่างน้อย 5 ขั้นตอน) เพื่อตรวจ IDOR/BOLA
@@ -3229,7 +3229,7 @@ const idorSteps = [
   },
   {
     id: "xss_injection_manual_probes",
-    meta: "QA Security (non-coding) · โมดูล 3: Injection, Client-side & Tools",
+    meta: "โมดูล 10: QA Security (non-coding) · Injection, Client-side & Tools",
     title: "XSS & Injection: Probe ที่ปลอดภัยและสิ่งที่ต้องสังเกต",
     template: `// สถานการณ์: ทดสอบช่องค้นหาและ header บนเว็บบล็อกของทีม (staging)
 // จงกรอก probes อย่างน้อย 3 รายการ โดยแต่ละรายการมี where, payload, observe
@@ -3287,7 +3287,7 @@ const probes = [
   },
   {
     id: "devtools_security_checks",
-    meta: "QA Security (non-coding) · โมดูล 3: Injection, Client-side & Tools",
+    meta: "โมดูล 10: QA Security (non-coding) · Injection, Client-side & Tools",
     title: "Browser DevTools: ตรวจ Cookie, Header, Storage และ Network",
     template: `// สถานการณ์: เปิด DevTools บนหน้า login ของ staging แล้วต้องตรวจอะไรบ้าง
 // จงกรอก devtoolsChecks อย่างน้อย 5 รายการ ให้ครอบคลุม:
@@ -3340,7 +3340,7 @@ const devtoolsChecks = [
   },
   {
     id: "postman_api_security_checks",
-    meta: "QA Security (non-coding) · โมดูล 3: Injection, Client-side & Tools",
+    meta: "โมดูล 10: QA Security (non-coding) · Injection, Client-side & Tools",
     title: "API Security ด้วย Postman: Missing Auth, Verb Tampering, Mass Assignment",
     template: `// สถานการณ์: collection Postman ของ API orders บน staging
 // จงกรอก apiChecks อย่างน้อย 4 รายการ ให้ครอบคลุม 3 เรื่อง:
@@ -3387,7 +3387,7 @@ const apiChecks = [
   // ==========================================
   {
     id: "security_scenario_bug_report",
-    meta: "QA Security (non-coding) · โมดูล 4: รายงานและการปล่อยงาน",
+    meta: "โมดูล 10: QA Security (non-coding) · รายงานและการปล่อยงาน",
     title: "Security Bug Report: เขียนรายงานที่ Dev แก้ได้ทันที",
     template: `// สถานการณ์: คุณพบว่าผู้ใช้ A เปิดคำสั่งซื้อของผู้ใช้ B ได้
 // จงกรอก bugReport ให้ครบ: title, severity (Critical/High/Medium/Low),
@@ -3453,7 +3453,7 @@ const bugReport = {
   },
   {
     id: "risk_based_release_security",
-    meta: "QA Security (non-coding) · โมดูล 4: รายงานและการปล่อยงาน",
+    meta: "โมดูล 10: QA Security (non-coding) · รายงานและการปล่อยงาน",
     title: "Security ใน Release Checklist: จัดลำดับความเสี่ยง (Risk-Based)",
     template: `// สถานการณ์: จะปล่อยเวอร์ชันใหม่ของระบบ order ภายใน 2 วัน จงกรอก releaseChecklist
 // อย่างน้อย 5 รายการ โดยแต่ละรายการมี item, risk (High/Medium/Low) และ owner
