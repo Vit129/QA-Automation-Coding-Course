@@ -1,0 +1,21 @@
+exam/istqb-ctsec-mcq.js
+  s_73c984872c48e5::t_b390088f944287 9-10,588-1676
+tests/test-mcq-exam.mjs
+  s_73c984872c48e5::t_afbf81e1546a08 62,64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "926c830acdb2aba1707efa011da8501df82e791d",
+  "prompts": {},
+  "sessions": {
+    "s_73c984872c48e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a6e79af9-503a-4ff7-aaf0-b55e999cc29a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <vitosk129@gmail.com>"
+    }
+  }
+}
