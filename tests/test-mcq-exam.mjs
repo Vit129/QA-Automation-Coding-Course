@@ -49,7 +49,7 @@ console.log('🧪 Running Security+ & CT-SEC MCQ exam tests...');
 {
   const problems = L.validateBank(secPlusBank);
   assert.strictEqual(problems.length, 0, 'security-plus bank has structural problems:\n' + problems.join('\n'));
-  assert.ok(bank.length >= 60, `expected at least 60 questions, got ${bank.length}`);
+  assert.ok(bank.length >= 270, `expected at least 270 questions, got ${bank.length}`);
   for (const d of [1, 2, 3, 4, 5]) {
     const n = bank.filter((q) => q.domain === d).length;
     assert.ok(n >= 7, `domain ${d} has only ${n} questions`);
