@@ -3,6 +3,21 @@
 All notable changes to QA-Automation-Coding-Course are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and QA-Automation-Coding-Course follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [0.17.0] - 2026-12-09
+
+### Added
+- QA security lessons and ISTQB security MCQ banks (v0.16.0) ([#40](https://github.com/Vit129/QA-Automation-Coding-Course/pull/40)) ([`0f0da3c`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/0f0da3ca5ede06eb30572689a45b5380cc542f02))
+- Expand Security+ SY0-701 bank from 61 to 270 questions ([#41](https://github.com/Vit129/QA-Automation-Coding-Course/pull/41)) ([`6b2b9fa`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/6b2b9faeef0fe00dd80cc52705ce7c883201436c))
+- Expand ISTQB CT-SEC bank from 45 to 135 questions ([#42](https://github.com/Vit129/QA-Automation-Coding-Course/pull/42)) ([`485ff37`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/485ff371e273e9effffe3c7d7ecfd4fddeacc57d))
+- Expand ISTQB CT-STA and CT-STE banks from 40 to 120 questions ([#43](https://github.com/Vit129/QA-Automation-Coding-Course/pull/43)) ([`84d9dc3`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/84d9dc37b45ead3ae511c509d489709d0633c84a))
+- Deepen CT-STE bank with K4 analysis items ([#44](https://github.com/Vit129/QA-Automation-Coding-Course/pull/44)) ([`dd75699`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/dd75699c55dd22ec35cee0a98fd5799345636af7))
+- Match CT-STA/CT-STE K-level mix to the real exams ([#47](https://github.com/Vit129/QA-Automation-Coding-Course/pull/47)) ([`e2ee2ba`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/e2ee2ba8f04f3c24546dab09c1aad6c150ba6677))
+- Match CT-STA K-level mix to the ISTQB sample exam ([#48](https://github.com/Vit129/QA-Automation-Coding-Course/pull/48)) ([`1d3a836`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/1d3a83644c235746c3daea2ed6511e89b00eed9d))
+
+### Fixed
+- Remove answer-length giveaway in Security+ bank ([#45](https://github.com/Vit129/QA-Automation-Coding-Course/pull/45)) ([`9aef44d`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/9aef44d92d961138ecfb42fd3f0e167be84b483d))
+- Align CT-STA/CT-STE K-levels with the official syllabi ([#46](https://github.com/Vit129/QA-Automation-Coding-Course/pull/46)) ([`8ca90d2`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/8ca90d2248e59e16cc7f5a96e1cd9016101dcdc4))
+
 ## [0.16.0] - 2026-12-06
 
 ### Added
@@ -11,17 +26,12 @@ All notable changes to QA-Automation-Coding-Course are documented here. The form
 - Merge Programming Paradigms into Tech Builder track (Phase 3) ([#28](https://github.com/Vit129/QA-Automation-Coding-Course/pull/28)) ([`b04649f`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/b04649fc1762d4374c1346826f457c5ade3b234c))
 - Add 16 cert-prep lessons (GRC, Network/IAM, Threats, AI SecOps) + fix stale-lesson migration ([#29](https://github.com/Vit129/QA-Automation-Coding-Course/pull/29)) ([`b4c194f`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/b4c194fc4464a9d1ad209a4dc875f82f4b88a644))
 - Add Security+ (SY0-701) multiple-choice mode to the mixed mock exam ([#31](https://github.com/Vit129/QA-Automation-Coding-Course/pull/31)) ([`e67c72a`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/e67c72a67cfbe83c99387ad158e2b29085842af0))
-- Add non-coding QA security lessons to Security-Testing ([`a9b6c2e`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/a9b6c2ea1251e4f65bb814611eec207acba95b39))
-- Add ISTQB CT-SEC MCQ practice bank and bank selector ([`e3a9de4`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/e3a9de47bdd91d2a6c79555d28ce9c26b698a0c3))
-- Focus Mixed Mock Exam on ISTQB security MCQ banks (CT-SEC, CT-STA, CT-STE) ([`812d415`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/812d415c5490eafbdaade535476c699a148473e4))
 
 ### Documentation
 - Point agent memory path to unified-memory-vault ([#37](https://github.com/Vit129/QA-Automation-Coding-Course/pull/37)) ([`0d050be`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/0d050bee4b311457da04fdbb8f9daa5e723c3599))
 
 ### Fixed
 - Deterministically clear stale pre-rewrite lesson code from localStorage ([#30](https://github.com/Vit129/QA-Automation-Coding-Course/pull/30)) ([`466f08d`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/466f08ddf3b9be3f94ac5723ff64c76be2f8215c))
-- Label non-coding security lessons as module 10 ([`64eea1b`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/64eea1b9508635f7e9eee41bd9dc30d34856af53))
-- Use Chapter label for every ISTQB bank in results ([`0a802de`](https://github.com/Vit129/QA-Automation-Coding-Course/commit/0a802de43d8ce90be54b5d22745a92b1d143ffee))
 
 ## [0.15.1] - 2026-10-25
 
