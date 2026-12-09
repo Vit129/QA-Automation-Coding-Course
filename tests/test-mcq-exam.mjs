@@ -59,9 +59,9 @@ console.log('🧪 Running Security+ & CT-SEC MCQ exam tests...');
 
   const ctProblems = L.validateBank(ctsecBank);
   assert.strictEqual(ctProblems.length, 0, 'istqb-ctsec bank has structural problems:\n' + ctProblems.join('\n'));
-  assert.strictEqual(ctsecBank.questions.length, 45, `expected 45 CT-SEC questions, got ${ctsecBank.questions.length}`);
+  assert.strictEqual(ctsecBank.questions.length, 135, `expected 135 CT-SEC questions, got ${ctsecBank.questions.length}`);
   assert.ok(ctsecBank.questions.every((q) => q.type === 'single' && q.choices.length === 4), 'CT-SEC items must all be 4-choice single');
-  const expectedCounts = { 1: 4, 2: 6, 3: 6, 4: 8, 5: 8, 6: 5, 7: 3, 8: 3, 9: 2 };
+  const expectedCounts = { 1: 12, 2: 18, 3: 18, 4: 24, 5: 24, 6: 15, 7: 9, 8: 9, 9: 6 };
   for (const [ch, expected] of Object.entries(expectedCounts)) {
     const n = ctsecBank.questions.filter((q) => q.domain === Number(ch)).length;
     assert.strictEqual(n, expected, `CT-SEC chapter ${ch}: expected ${expected} questions, got ${n}`);
