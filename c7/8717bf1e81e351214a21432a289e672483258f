@@ -1,0 +1,19 @@
+exam/istqb-ctsta-mcq.js
+  s_d900800b16c4e3::t_486ea38df110ef 9-11,848,850-853,855-856
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c78717bf1e81e351214a21432a289e672483258f",
+  "prompts": {},
+  "sessions": {
+    "s_d900800b16c4e3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_d900800b16c4e3",
+        "model": "unknown"
+      },
+      "human_author": "Vit129 <vitosk129@gmail.com>"
+    }
+  }
+}
