@@ -259,4 +259,26 @@ console.log('🧪 Running Security+ & CT-SEC MCQ exam tests...');
   }
 }
 
+// 9. Syllabus alignment: every CT-STA / CT-STE item cites a real learning objective, and its
+// "(Kn)" tag does not exceed that objective's K-level. Source: ISTQB CT-STA syllabus v1.0 (2026-10-30)
+// and CT-STE syllabus v1.0.1 (2025-01-31).
+{
+  const syllabusK = {
+    'istqb-ctsta': 'STA 1.1.1:2 1.1.2:2 1.1.3:3 1.2.1:2 2.1.1:2 2.1.2:3 2.2.1:2 2.2.2:2 3.1.1:2 3.1.2:4 3.2.1:3 3.2.2:3 3.3.1:3 4.1.1:2 4.1.2:3 4.2.1:3 5.1.1:2 5.1.2:3 5.2.1:2 5.2.2:3 6.1.1:2 6.1.2:2 6.2.1:4',
+    'istqb-ctste': 'STE 1.1.1:2 1.1.2:2 1.2.1:2 1.3.1:2 1.3.2:3 1.4.1:2 2.1.1:2 2.1.2:2 2.2.1:3 2.2.2:2 2.2.3:2 2.2.4:2 2.2.5:2 3.1.1:2 3.1.2:2 3.2.1:2 3.2.2:2 3.2.3:3 4.1.1:3 4.2.1:3 4.3.1:2 4.3.2:3 5.1.1:3 5.2.1:3 5.3.1:4 6.1.1:2 6.1.2:4 6.2.1:3 6.2.2:2 7.1.1:2 7.2.1:2 7.3.1:3 7.3.2:2 8.1.1:2 8.2.1:3 8.3.1:3 9.1.1:3 9.2.1:2 9.2.2:2',
+  };
+  for (const syllabusBank of [ctstaBank, ctsteBank]) {
+    const [prefix, ...pairs] = syllabusK[syllabusBank.id].split(' ');
+    const loK = Object.fromEntries(pairs.map((p) => { const [lo, k] = p.split(':'); return [`${prefix}-${lo}`, Number(k)]; }));
+    for (const q of syllabusBank.questions) {
+      assert.ok(q.objective in loK, `${q.id}: ${q.objective} is not a learning objective in the syllabus`);
+      const tag = q.explanation.match(/\(K(\d)\)/);
+      assert.ok(tag, `${q.id}: explanation has no (Kn) tag`);
+      assert.ok(Number(tag[1]) <= loK[q.objective], `${q.id}: K${tag[1]} exceeds ${q.objective} (K${loK[q.objective]})`);
+    }
+    assert.strictEqual(new Set(syllabusBank.questions.map((q) => q.objective)).size, Object.keys(loK).length, `${syllabusBank.id}: every LO covered`);
+    console.log(`✓ Test 9 (${syllabusBank.id}): all ${syllabusBank.questions.length} items cite syllabus LOs within their K-level; all ${Object.keys(loK).length} LOs covered`);
+  }
+}
+
 console.log('🎉 ALL MCQ EXAM TESTS PASSED!');
