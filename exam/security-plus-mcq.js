@@ -47,7 +47,7 @@ window.MCQ_BANKS['security-plus'] = {
       stem: 'ข้อใดช่วยให้ผู้ส่งปฏิเสธไม่ได้ว่าตนไม่ได้เป็นผู้ส่งข้อความ (non-repudiation)?',
       choices: [
         'Hash SHA-256 ของข้อความ',
-        'เข้ารหัสด้วย AES-256 โดยใช้ shared key',
+        'เข้ารหัสด้วย AES-256 โดยใช้ shared key ที่ทั้งสองฝ่ายถือร่วมกัน',
         'การเพิ่ม salt ก่อน hash',
         'Digital signature ที่เซ็นด้วย private key ของผู้ส่ง',
       ],
@@ -57,7 +57,7 @@ window.MCQ_BANKS['security-plus'] = {
     {
       id: 'd1-05', domain: 1, objective: '1.2', type: 'single',
       stem: 'ตามกรอบ Zero Trust ใน SY0-701 องค์ประกอบใดอยู่ใน Data Plane?',
-      choices: ['Policy Engine', 'Policy Enforcement Point (PEP)', 'Policy Administrator', 'Adaptive identity'],
+      choices: ['Policy Engine', 'Policy Enforcement Point (PEP)', 'Policy Administrator', 'Adaptive identity และ threat scope reduction'],
       answer: [1],
       explanation: 'Data Plane คือส่วนที่ traffic ผ่านและถูกบังคับใช้จริง ได้แก่ Subject/System, Implicit trust zones และ PEP ส่วน Policy Engine, Policy Administrator และ Adaptive identity อยู่ใน Control Plane ซึ่งเป็นฝั่งตัดสินใจ policy',
     },
@@ -72,7 +72,7 @@ window.MCQ_BANKS['security-plus'] = {
       id: 'd1-07', domain: 1, objective: '1.4', type: 'single',
       stem: 'ระบบต้องเก็บรหัสผ่านผู้ใช้ให้ปลอดภัยที่สุดแม้ฐานข้อมูลรั่ว วิธีใดเหมาะที่สุด?',
       choices: [
-        'เข้ารหัสทุกรหัสผ่านด้วย AES-256 โดยเก็บ key ไว้บนเซิร์ฟเวอร์เดียวกัน',
+        'เข้ารหัสทุกรหัสผ่านด้วย AES-256 โดยเก็บ key ไว้บนเซิร์ฟเวอร์เดียวกันกับฐานข้อมูล',
         'SHA-256 แบบไม่มี salt',
         'เข้ารหัสแบบ Base64',
         'Hash ด้วย algorithm ที่ช้าโดยตั้งใจ (bcrypt/Argon2) พร้อม salt แยกต่อผู้ใช้',
@@ -122,7 +122,7 @@ window.MCQ_BANKS['security-plus'] = {
       choices: [
         'Detective control',
         'Deterrent control',
-        'Directive control',
+        'Directive control ตามนโยบายองค์กร',
         'Compensating control',
       ],
       answer: [3],
@@ -173,7 +173,7 @@ window.MCQ_BANKS['security-plus'] = {
       stem: 'ห้องเซิร์ฟเวอร์ใช้ประตูสองชั้นที่ต้องปิดประตูแรกก่อนจึงจะเปิดประตูที่สองได้ เพื่อป้องกันคนเดินตามหลังเข้าพื้นที่ (tailgating) อุปกรณ์นี้เรียกว่าอะไร?',
       choices: [
         'Bollard',
-        'Faraday cage',
+        'Faraday cage ที่ประตูห้องเซิร์ฟเวอร์',
         'Infrared motion sensor',
         'Access control vestibule',
       ],
@@ -195,7 +195,7 @@ window.MCQ_BANKS['security-plus'] = {
     {
       id: 'd1-19', domain: 1, objective: '1.2', type: 'single',
       stem: 'ทีม Security สร้างบัญชีผู้ดูแลระบบปลอมชื่อ svc_backup_admin ที่ไม่มีการใช้งานจริงใน Active Directory หากมีคนพยายามล็อกอินด้วยบัญชีนี้จะแจ้งเตือนทันที เทคนิคนี้คืออะไร?',
-      choices: ['Honeyfile', 'Honeytoken', 'Honeynet', 'Air gap'],
+      choices: ['Honeyfile (เอกสารล่อ)', 'Honeytoken', 'Honeynet (เครือข่ายล่อ)', 'Air gap'],
       answer: [1],
       explanation: 'Honeytoken คือข้อมูลหรือ credential ปลอมที่ฝังไว้ในระบบเพื่อตรวจจับการเข้าถึงโดยมิชอบ Honeyfile เป็นเอกสารปลอมทั้งไฟล์ Honeynet เป็นเครือข่ายจำลองของ honeypot และ Air gap คือการแยกเครือข่ายออกจากภายนอกโดยสมบูรณ์',
     },
@@ -263,7 +263,7 @@ window.MCQ_BANKS['security-plus'] = {
       id: 'd1-25', domain: 1, objective: '1.3', type: 'single',
       stem: 'แอปพลิเคชันการเงินรุ่นเก่า (legacy application) ต้องพึ่งพาบริการ LDAP ตัวหนึ่ง หากอัปเกรดเซิร์ฟเวอร์ LDAP แล้วอาจทำให้ระบบเงินเดือนหยุดทำงาน สิ่งใดช่วยระบุความเสี่ยงนี้ได้ตั้งแต่ก่อนอนุมัติ?',
       choices: [
-        'Penetration testing แบบ black box',
+        'Penetration testing แบบ black box ก่อนอัปเกรด',
         'Dependency mapping และ impact analysis',
         'การลบ log เก่าก่อนเริ่มงาน',
         'การใช้ default credentials ชั่วคราว',
@@ -276,7 +276,7 @@ window.MCQ_BANKS['security-plus'] = {
       stem: 'องค์กรประกาศช่วง "restricted activities" (change freeze) ตลอดสัปดาห์เทศกาลช้อปปิ้งออนไลน์ ข้อใดอธิบายวัตถุประสงค์ของมาตรการนี้ได้ดีที่สุด?',
       choices: [
         'ปิดระบบ SIEM ชั่วคราวเพื่อลดภาระเซิร์ฟเวอร์',
-        'บังคับให้ทุกทีมอัปเดตเวอร์ชัน OS พร้อมกันในวันเดียว',
+        'บังคับให้ทุกทีมอัปเดตเวอร์ชัน OS พร้อมกันในวันเดียวก่อนเทศกาลเริ่มเพื่อให้ทุกระบบเป็นรุ่นล่าสุด',
         'ระงับการเปลี่ยนแปลงที่ไม่เร่งด่วนเพื่อรักษาเสถียรภาพของระบบในช่วงธุรกิจสำคัญ',
         'ยกเลิกการใช้ version control ชั่วคราวเพื่อให้แก้โค้ดเร็วขึ้น',
       ],
@@ -323,7 +323,7 @@ window.MCQ_BANKS['security-plus'] = {
       stem: 'เซิร์ฟเวอร์ TLS ตั้งค่าให้ใช้ Ephemeral Diffie-Hellman (DHE/ECDHE) ในการแลก session key คุณสมบัติสำคัญที่ได้คืออะไรแม้ private key ระยะยาวของเซิร์ฟเวอร์จะรั่วในอนาคต?',
       choices: [
         'Key escrow',
-        'Collision resistance',
+        'Collision resistance ของ session key',
         'Perfect forward secrecy (PFS)',
         'Steganography',
       ],
@@ -334,7 +334,7 @@ window.MCQ_BANKS['security-plus'] = {
       id: 'd1-33', domain: 1, objective: '1.4', type: 'single',
       stem: 'เหตุใดบริษัทจึงต้องทำ Key Escrow สำหรับ private key ที่ใช้เข้ารหัสข้อมูลอีเมลองค์กร?',
       choices: [
-        'เพื่อเพิ่มความยาวของ key จาก 128-bit เป็น 256-bit อัตโนมัติ',
+        'เพื่อเพิ่มความยาวของ key จาก 128-bit เป็น 256-bit อัตโนมัติทุกครั้งที่ต่ออายุ',
         'เพื่อใช้แทน digital signature ในการเซ็นอีเมล',
         'เพื่อซ่อนข้อมูลลับไว้ในรูปภาพ',
         'เพื่อกู้คืนข้อมูลที่เข้ารหัสได้เมื่อพนักงานลาออกหรือทำ key หาย',
@@ -361,7 +361,7 @@ window.MCQ_BANKS['security-plus'] = {
     {
       id: 'd2-03', domain: 2, objective: '2.2', type: 'single',
       stem: 'พนักงานเก็บ USB drive ที่ตกอยู่ในลานจอดรถมาเสียบกับเครื่องที่ทำงาน แล้วมัลแวร์ติดเครื่อง จัดเป็น threat vector ใด?',
-      choices: ['Removable media (baiting)', 'Supply chain', 'Default credentials', 'Open service port'],
+      choices: ['Removable media (baiting)', 'Supply chain (hardware vendor)', 'Default credentials', 'Open service port'],
       answer: [0],
       explanation: 'การปล่อย USB ล่อให้คนเสียบเอง (baiting) เป็น vector แบบ removable media ซึ่งอาศัยความอยากรู้ของคน Supply chain คือการแทรกแซงที่ผู้ขายหรือผู้ให้บริการ ซึ่งไม่เกี่ยวกับกรณีนี้',
     },
@@ -389,7 +389,7 @@ window.MCQ_BANKS['security-plus'] = {
     {
       id: 'd2-07', domain: 2, objective: '2.4', type: 'single',
       stem: 'ผู้ใช้ที่ล็อกอินเว็บธนาคารค้างไว้ เปิดหน้าเว็บอันตราย ซึ่งสั่งให้เบราว์เซอร์ส่งคำขอโอนเงินไปยังธนาคารโดยผู้ใช้ไม่ได้ตั้งใจ ช่องโหว่ที่ถูกใช้คืออะไร?',
-      choices: ['CSRF (Cross-Site Request Forgery)', 'XSS (Cross-Site Scripting)', 'SQL injection', 'Directory traversal'],
+      choices: ['CSRF (Cross-Site Request Forgery)', 'XSS (Cross-Site Scripting) แบบ stored', 'SQL injection', 'Directory traversal'],
       answer: [0],
       explanation: 'CSRF หลอกเบราว์เซอร์ที่มี session อยู่แล้วให้ส่งคำขอปลอม โดยแนบ cookie ของเหยื่อไปเอง XSS ต่างกันตรงที่ผู้โจมตีสั่งรันสคริปต์ภายในหน้าของเว็บเป้าหมาย ไม่ใช่การปลอมคำขอข้ามเว็บ',
     },
@@ -423,7 +423,7 @@ window.MCQ_BANKS['security-plus'] = {
       id: 'd2-11', domain: 2, objective: '2.5', type: 'single',
       stem: 'เครื่องหนึ่งในเครือข่ายถูกเจาะ องค์กรต้องการลดโอกาสที่ผู้โจมตีจะกระโดดไปเครื่องอื่น (lateral movement) มาตรการใดตรงที่สุด?',
       choices: [
-        'เปิด full-disk encryption บนทุกเครื่อง',
+        'เปิด full-disk encryption บนทุกเครื่องในเครือข่าย',
         'บังคับรหัสผ่านที่ซับซ้อนขึ้น',
         'ซ่อน banner ของบริการ',
         'Network segmentation / microsegmentation',
@@ -469,7 +469,7 @@ window.MCQ_BANKS['security-plus'] = {
       stem: 'ผู้โจมตีรายหนึ่งดาวน์โหลดสคริปต์โจมตีสำเร็จรูปจากอินเทอร์เน็ตมายิงสแกนเว็บโดยไม่เข้าใจการทำงานภายในของโค้ด ผู้คุกคามประเภทนี้คือข้อใด?',
       choices: [
         'Nation-state actor',
-        'Advanced persistent threat',
+        'Advanced persistent threat (APT group)',
         'Malicious insider',
         'Unskilled attacker (script kiddie)',
       ],
@@ -479,7 +479,7 @@ window.MCQ_BANKS['security-plus'] = {
     {
       id: 'd2-17', domain: 2, objective: '2.1', type: 'single',
       stem: 'แก๊งอาชญากรรมไซเบอร์พัฒนา Ransomware-as-a-Service (RaaS) เพื่อเรียกค่าไถ่จากโรงพยาบาลหลายแห่งโดยมุ่งหวังผลกำไรสูงสุด ผู้คุกคามกลุ่มนี้คือใคร?',
-      choices: ['Organized crime', 'Hacktivist', 'Shadow IT', 'Whistleblower'],
+      choices: ['Organized crime', 'Hacktivist ที่ต้องการเผยแพร่อุดมการณ์', 'Shadow IT', 'Whistleblower'],
       answer: [0],
       explanation: 'Organized crime ทำงานเป็นระบบมีโครงสร้างและแรงจูงใจหลักคือเงิน เช่น RaaS Hacktivist เน้นอุดมการณ์ Shadow IT เป็นการใช้เครื่องมือไม่ได้รับอนุญาตภายในองค์กร และ Whistleblower เปิดโปงการกระทำผิดภายใน',
     },
@@ -511,7 +511,7 @@ window.MCQ_BANKS['security-plus'] = {
       id: 'd2-20', domain: 2, objective: '2.1', type: 'single',
       stem: 'ผู้ดูแลระบบที่กำลังจะถูกเลิกจ้างแอบวาง logic bomb ให้ลบฐานข้อมูลในอีก 30 วันข้างหน้า ปัจจัยใดทำให้ภัยคุกคามประเภทนี้ตรวจจับได้ยากกว่าผู้โจมตีภายนอก?',
       choices: [
-        'ต้องเจาะผ่าน firewall จากอินเทอร์เน็ตเข้ามาใหม่ทุกครั้ง',
+        'ต้องเจาะผ่าน firewall จากอินเทอร์เน็ตเข้ามาใหม่ทุกครั้งที่ต้องการเข้าถึงระบบ',
         'ไม่มีทางเข้าถึงเครือข่ายภายในได้',
         'มีสิทธิ์เข้าถึงที่ถูกต้องตามกฎหมายและความรู้ระบบภายในอยู่แล้ว',
         'ใช้เฉพาะซอฟต์แวร์ที่ยังไม่มีในระบบ',
@@ -534,7 +534,7 @@ window.MCQ_BANKS['security-plus'] = {
     {
       id: 'd2-22', domain: 2, objective: '2.2', type: 'single',
       stem: 'ผู้โจมตีโทรศัพท์หาพนักงานฝ่ายบุคคลโดยปลอมเสียงเป็นผู้บริหารระดับสูง สั่งให้รีบโอนเงินค่ามัดจำให้คู่ค้าทันที การโจมตีนี้ใช้ threat vector ใด?',
-      choices: ['Vishing (voice call)', 'Smishing', 'Watering hole', 'Removable media'],
+      choices: ['Vishing (voice call)', 'Smishing (SMS phishing)', 'Watering hole', 'Removable media'],
       answer: [0],
       explanation: 'Vishing คือ phishing ผ่านการโทรศัพท์ด้วยเสียง (voice call) Smishing ใช้ SMS Watering hole วางมัลแวร์บนเว็บที่เหยื่อเข้าเป็นประจำ และ Removable media ใช้สื่อเก็บข้อมูลพกพาเช่น USB',
     },
@@ -545,7 +545,7 @@ window.MCQ_BANKS['security-plus'] = {
         'SQL injection และ Buffer overflow',
         'Business Email Compromise (BEC) และ Typosquatting',
         'ARP poisoning และ MAC flooding',
-        'Bluejacking และ Bluesnarfing',
+        'Bluejacking และ Bluesnarfing ผ่านโทรศัพท์มือถือของผู้บริหาร',
       ],
       answer: [1],
       explanation: 'การปลอมเป็นผู้บริหารหลอกโอนเงินทางอีเมลคือ BEC และการใช้โดเมนสะกดคล้ายเพื่อหลอกตาคือ typosquatting ตัวเลือกอื่นเป็นการโจมตีแอปพลิเคชัน เครือข่ายท้องถิ่น หรือ Bluetooth ซึ่งไม่เกี่ยวข้อง',
@@ -557,7 +557,7 @@ window.MCQ_BANKS['security-plus'] = {
         'Default credentials',
         'Open service port',
         'Supply chain (vendor/software)',
-        'Unsecure wireless network',
+        'Unsecure wireless network ของผู้ขาย',
       ],
       answer: [2],
       explanation: 'การแทรกโค้ดอันตรายในซอฟต์แวร์หรือบริการของผู้ขายก่อนส่งถึงลูกค้าคือ supply chain attack Default credentials เกิดจากไม่เปลี่ยนรหัสเริ่มต้น Open service port เป็นบริการเปิดค้างบนเซิร์ฟเวอร์ และ Unsecure wireless เป็นปัญหา Wi-Fi',
@@ -568,7 +568,7 @@ window.MCQ_BANKS['security-plus'] = {
       choices: [
         'Image-based steganography',
         'Removable media baiting',
-        'Voice call pretexting',
+        'Voice call pretexting ไปยังผู้ดูแลเราเตอร์สาขา',
         'Default credentials และ Open service port',
       ],
       answer: [3],
@@ -579,7 +579,7 @@ window.MCQ_BANKS['security-plus'] = {
       stem: 'พนักงานเชื่อมต่อ Wi-Fi ฟรีไม่มีรหัสผ่านที่สนามบินและล็อกอินเข้าระบบภายในที่ไม่ได้บังคับใช้ VPN หรือ HTTPS Vector ใดที่เป็นความเสี่ยงหลัก?',
       choices: [
         'Unsecure network (wireless)',
-        'Supply chain compromise',
+        'Supply chain compromise ของผู้ให้บริการ Wi-Fi',
         'Unsupported hardware',
         'File-based macro attack',
       ],
@@ -596,7 +596,7 @@ window.MCQ_BANKS['security-plus'] = {
     {
       id: 'd2-28', domain: 2, objective: '2.2', type: 'single',
       stem: 'ผู้โจมตีปลอมตัวเป็นช่างซ่อมเครื่องปรับอากาศและอ้างว่าได้รับอนุญาตจากฝ่ายอาคารเพื่อขอเข้าห้องเซิร์ฟเวอร์ เทคนิคทางวิศวกรรมสังคมนี้เรียกว่าอะไร?',
-      choices: ['Smishing', 'Typosquatting', 'Pretexting / Impersonation', 'Pharming'],
+      choices: ['Smishing', 'Typosquatting ของโดเมนบริษัทซ่อมบำรุง', 'Pretexting / Impersonation', 'Pharming'],
       answer: [2],
       explanation: 'Pretexting และ Impersonation คือการสร้างเรื่องราวและสวมบทบาทหลอกให้เหยื่อเชื่อใจจนยอมให้ข้อมูลหรือสิทธิ์เข้าถึง Smishing ใช้ SMS Typosquatting ใช้โดเมนคล้าย และ Pharming เปลี่ยนเส้นทาง DNS',
     },
@@ -619,7 +619,7 @@ window.MCQ_BANKS['security-plus'] = {
         'Brand impersonation / Phishing',
         'Removable media attack',
         'Physical brute force',
-        'Privilege escalation',
+        'Privilege escalation ผ่านหน้าล็อกอิน',
       ],
       answer: [0],
       explanation: 'การเลียนแบบแบรนด์และหน้าล็อกอินเพื่อขโมย credential เป็น brand impersonation ร่วมกับ phishing ไม่ใช่สื่อพกพา การงัดแงะกายภาพ หรือการยกระดับสิทธิ์ภายในเครื่อง',
@@ -688,10 +688,10 @@ window.MCQ_BANKS['security-plus'] = {
       id: 'd2-36', domain: 2, objective: '2.3', type: 'single',
       stem: 'ผู้ดูแลระบบเผลอตั้งค่า Amazon S3 bucket เป็น "Public Read" ทำให้ใครก็ได้บนอินเทอร์เน็ตดาวน์โหลดไฟล์สำเนาบัตรประชาชนลูกค้าได้ ช่องโหว่นี้จัดอยู่ในหมวดใด?',
       choices: [
-        'Zero-day kernel flaw',
+        'Zero-day kernel flaw ในระบบปฏิบัติการ',
         'Memory injection',
         'Cloud misconfiguration',
-        'Hardware side-channel',
+        'Hardware side-channel บนเซิร์ฟเวอร์',
       ],
       answer: [2],
       explanation: 'การเปิดสิทธิ์เข้าถึงสาธารณะโดยไม่ตั้งใจบนบริการคลาวด์คือ cloud misconfiguration ไม่ใช่ช่องโหว่ zero-day ของเคอร์เนล การฉีดโค้ดในหน่วยความจำ หรือช่องทางข้างเคียงของซีพียู',
@@ -736,7 +736,7 @@ window.MCQ_BANKS['security-plus'] = {
       id: 'd2-40', domain: 2, objective: '2.3', type: 'single',
       stem: 'การที่หน่วยความจำหรือพื้นที่ดิสก์ที่เคยใช้โดย tenant A ในระบบคลาวด์ถูกส่งต่อให้ tenant B โดยไม่ล้างข้อมูลก่อน อาจเปิดช่องให้กู้ข้อมูลเดิมได้ ปัญหานี้เรียกว่าอะไร?',
       choices: [
-        'Memory injection',
+        'Memory injection ระหว่าง tenant บน hypervisor',
         'Resource reuse / Data remanence',
         'Session hijacking',
         'Supply chain poisoning',
@@ -748,7 +748,7 @@ window.MCQ_BANKS['security-plus'] = {
       id: 'd2-41', domain: 2, objective: '2.3', type: 'single',
       stem: 'ระบบ IoT ในสำนักงานใช้ firmware ที่ไม่สามารถอัปเดตแบบ OTA ได้และพบช่องโหว่รุนแรงระดับฮาร์ดแวร์/เฟิร์มแวร์ที่ผู้ผลิตไม่แก้ไขแล้ว ความเสี่ยงนี้จัดเป็นหมวดใด?',
       choices: [
-        'Cross-site request forgery (CSRF)',
+        'Cross-site request forgery (CSRF) บนหน้าจัดการอุปกรณ์',
         'DNS cache poisoning',
         'Hardware / Firmware / End-of-Life vulnerability',
         'Credential stuffing',
@@ -761,7 +761,7 @@ window.MCQ_BANKS['security-plus'] = {
       stem: 'ผู้โจมตีแทรกโค้ดอันตรายเข้าไปทำงานภายในหน่วยความจำของโปรเซสที่ถูกต้อง (เช่น `explorer.exe`) เพื่อหลบการตรวจจับของ antivirus แบบไฟล์ เทคนิคนี้เรียกว่าอะไร?',
       choices: [
         'Cryptographic collision',
-        'Weak cipher suite',
+        'Weak cipher suite ในการสื่อสารของโปรเซส',
         'Open redirect',
         'Memory injection (process injection)',
       ],
@@ -793,7 +793,7 @@ window.MCQ_BANKS['security-plus'] = {
       id: 'd2-46', domain: 2, objective: '2.4', type: 'single',
       stem: 'ผู้โจมตีส่งแพ็กเก็ต ARP reply ปลอมใน LAN เพื่อหลอกให้เครื่องเหยื่อส่งทราฟฟิกที่ควรไป default gateway ผ่านเครื่องของผู้โจมตีก่อน การโจมตีนี้เรียกว่าอะไร?',
       choices: [
-        'DNS poisoning',
+        'DNS poisoning ของ default gateway',
         'SYN flood',
         'Birthday attack',
         'ARP poisoning (on-path attack)',
@@ -841,7 +841,7 @@ window.MCQ_BANKS['security-plus'] = {
       id: 'd2-50', domain: 2, objective: '2.4', type: 'single',
       stem: 'ผู้โจมตีส่งคำขอ DNS ขนาดเล็กจำนวนมากโดยปลอม IP ต้นทางเป็น IP ของเหยื่อไปยัง open DNS resolver เพื่อส่งทราฟฟิกตอบกลับขนาดใหญ่ถล่มเหยื่อ เทคนิคนี้คืออะไร?',
       choices: [
-        'DNS poisoning',
+        'DNS poisoning ของ open resolver',
         'Directory traversal',
         'DNS amplification DDoS attack',
         'Privilege escalation',
@@ -902,7 +902,7 @@ window.MCQ_BANKS['security-plus'] = {
       stem: 'ทีม IT ตั้งค่า Group Policy / MDM บังคับให้ทุกเครื่องในองค์กรต้องเปิด BitLocker, ล็อกหน้าจอใน 5 นาที และห้ามปิด Windows Defender หากมีใครแก้จะถูกปรับกลับอัตโนมัติ มาตรการนี้คือข้อใด?',
       choices: [
         'Decommissioning',
-        'Supply chain audit',
+        'Supply chain audit ของซอฟต์แวร์ endpoint',
         'Tabletop exercise',
         'Configuration enforcement',
       ],
@@ -948,7 +948,7 @@ window.MCQ_BANKS['security-plus'] = {
     {
       id: 'd2-59', domain: 2, objective: '2.5', type: 'single',
       stem: 'ระหว่างตรวจสอบไฟล์แนบต้องสงสัย นักวิเคราะห์เปิดไฟล์ในสภาพแวดล้อมจำลองที่ตัดขาดจากเครือข่ายองค์กรเพื่อสังเกตพฤติกรรมก่อนตัดสินใจปล่อยผ่าน มาตรการนี้คืออะไร?',
-      choices: ['Patching', 'Hashing', 'Isolation / Sandboxing', 'Load balancing'],
+      choices: ['Patching', 'Hashing และเทียบกับ threat intel', 'Isolation / Sandboxing', 'Load balancing'],
       answer: [2],
       explanation: 'Isolation/Sandboxing แยกรันไฟล์หรือโค้ดต้องสงสัยในพื้นที่ปิดเพื่อดูพฤติกรรมโดยไม่กระทบระบบจริง Patching เป็นการอัปเดตแก้ไขช่องโหว่ Hashing ใช้ตรวจความถูกต้องของไฟล์ และ Load balancing ใช้กระจายโหลดทราฟฟิก',
     },
@@ -1052,7 +1052,7 @@ window.MCQ_BANKS['security-plus'] = {
     {
       id: 'd3-10', domain: 3, objective: '3.4', type: 'single',
       stem: 'Backup ประเภทใดบันทึกเฉพาะข้อมูลที่เปลี่ยนแปลงตั้งแต่ Full backup ครั้งล่าสุด จึงกู้คืนได้ด้วย Full ล่าสุดกับ backup ชุดนี้เพียงชุดเดียว?',
-      choices: ['Incremental', 'Snapshot', 'Full', 'Differential'],
+      choices: ['Incremental', 'Snapshot ของ volume ทั้งชุด', 'Full', 'Differential'],
       answer: [3],
       explanation: 'Differential สะสมการเปลี่ยนแปลงทั้งหมดตั้งแต่ Full ล่าสุด จึงกู้ได้ด้วย 2 ชุด Incremental เก็บเฉพาะที่เปลี่ยนจาก backup ครั้งก่อนหน้า ต้องใช้ Full และ Incremental ทุกชุดต่อเนื่อง กู้ช้ากว่าแต่ backup เร็วและเล็กกว่า',
     },
@@ -1067,7 +1067,7 @@ window.MCQ_BANKS['security-plus'] = {
       id: 'd3-12', domain: 3, objective: '3.1', type: 'single',
       stem: 'โรงงานผลิตไฟฟ้าใช้ระบบควบคุมวาล์วแรงดันที่ต้องตอบสนองในระดับมิลลิวินาทีอย่างแน่นอน (deterministic timing) ระบบปฏิบัติการใดเหมาะกับอุปกรณ์นี้?',
       choices: [
-        'Desktop OS ทั่วไป',
+        'Desktop OS ทั่วไปที่ปรับแต่ง scheduler แล้ว',
         'Real-Time Operating System (RTOS)',
         'Multi-tenant public PaaS',
         'Container orchestrator แบบ batch',
@@ -1197,7 +1197,7 @@ window.MCQ_BANKS['security-plus'] = {
     {
       id: 'd3-25', domain: 3, objective: '3.2', type: 'single',
       stem: 'บริษัทมีพนักงานทำงานจากทุกที่และใช้บริการคลาวด์เป็นหลัก จึงรวมความสามารถ SD-WAN เข้ากับบริการความปลอดภัยบนคลาวด์ (FWaaS, SWG, ZTNA) ในสถาปัตยกรรมเดียว แนวคิดนี้คืออะไร?',
-      choices: ['SASE (Secure Access Service Edge)', 'UTM แบบตั้งโต๊ะ', 'Screened subnet เดี่ยว', 'Site-to-site IPsec แบบดั้งเดิม'],
+      choices: ['SASE (Secure Access Service Edge)', 'UTM แบบตั้งโต๊ะ', 'Screened subnet เดี่ยว', 'Site-to-site IPsec VPN แบบดั้งเดิมทุกสาขา'],
       answer: [0],
       explanation: 'SASE ผสาน SD-WAN เข้ากับ security services บนคลาวด์ (SSE) เพื่อส่งมอบการเข้าถึงที่ปลอดภัยใกล้ตัวผู้ใช้ UTM เป็นกล่องรวมฟีเจอร์เฉพาะจุด Screened subnet เป็นโซนในศูนย์ข้อมูล และ IPsec site-to-site เชื่อมเพียงสาขากับศูนย์กลาง',
     },
@@ -1242,7 +1242,7 @@ window.MCQ_BANKS['security-plus'] = {
     {
       id: 'd3-30', domain: 3, objective: '3.2', type: 'single',
       stem: 'สาขาขนาดเล็กต้องการอุปกรณ์เดียวที่รวมฟังก์ชัน Firewall, IPS, Antivirus gateway และ Web filtering ไว้ในเครื่องเดียวเพื่อลดค่าดูแล อุปกรณ์ประเภทนี้เรียกว่าอะไร?',
-      choices: ['Passive network tap', 'Unified Threat Management (UTM)', 'Layer 2 unmanaged switch', 'Certificate Authority'],
+      choices: ['Passive network tap แบบ aggregation หลายพอร์ต', 'Unified Threat Management (UTM)', 'Layer 2 unmanaged switch', 'Certificate Authority'],
       answer: [1],
       explanation: 'UTM รวมความสามารถด้านความปลอดภัยหลายอย่างไว้ในอุปกรณ์เดียว เหมาะกับสาขาหรือองค์กรขนาดกลาง-เล็ก Passive tap แค่คัดลอกทราฟฟิก Unmanaged switch ส่งต่อระดับ L2 ไม่มีฟีเจอร์ security และ CA ออกใบรับรอง',
     },
@@ -1270,7 +1270,7 @@ window.MCQ_BANKS['security-plus'] = {
       stem: 'กฎหมายคุ้มครองข้อมูลของประเทศหนึ่งกำหนดว่าข้อมูลส่วนบุคคลของพลเมืองต้องเก็บและประมวลผลบนเซิร์ฟเวอร์ที่ตั้งอยู่ภายในประเทศเท่านั้น มาตรการทางสถาปัตยกรรมที่เกี่ยวข้องคือข้อใด?',
       choices: [
         'Geographic restrictions / Data sovereignty',
-        'Data obfuscation ด้วย Base64',
+        'Data obfuscation ด้วย Base64 ก่อนส่งข้อมูลข้ามประเทศ',
         'Port aggregation (LACP)',
         'Hardware RAID striping',
       ],
@@ -1316,7 +1316,7 @@ window.MCQ_BANKS['security-plus'] = {
     {
       id: 'd3-37', domain: 3, objective: '3.3', type: 'single',
       stem: 'แอปพลิเคชันต้องตรวจว่าไฟล์อัปโหลดจากผู้ใช้ตรงกับต้นฉบับที่รับรองไว้หรือไม่โดยไม่จำเป็นต้องถอดกลับเป็นข้อมูลเดิม ควรใช้เทคนิคใด?',
-      choices: ['Symmetric encryption', 'Data masking', 'Tokenization', 'Cryptographic hashing'],
+      choices: ['Symmetric encryption ด้วย AES-256', 'Data masking', 'Tokenization ผ่าน token vault', 'Cryptographic hashing'],
       answer: [3],
       explanation: 'Cryptographic hashing สร้างค่า digest คงที่เพื่อตรวจความครบถ้วน (integrity) โดยไม่ต้องถอดกลับ Symmetric encryption ใช้ปกปิดความลับเพื่อถอดกลับได้ Data masking ซ่อนบางส่วนของข้อมูล และ Tokenization แทนค่าด้วยรหัสอ้างอิง',
     },
@@ -1352,7 +1352,7 @@ window.MCQ_BANKS['security-plus'] = {
       choices: [
         'Single vendor lock-in',
         'Physical air gapping',
-        'Fail-closed routing',
+        'Fail-closed routing ระหว่างภูมิภาคคลาวด์',
         'Multi-cloud / Platform diversity',
       ],
       answer: [3],
@@ -1412,7 +1412,7 @@ window.MCQ_BANKS['security-plus'] = {
       choices: [
         'Checklist review',
         'Tabletop walkthrough',
-        'Full-interruption test',
+        'Full-interruption test ที่ศูนย์สำรอง',
         'Parallel processing test',
       ],
       answer: [3],
@@ -1532,7 +1532,7 @@ window.MCQ_BANKS['security-plus'] = {
     {
       id: 'd4-11', domain: 4, objective: '4.6', type: 'single',
       stem: 'แอปปฏิทินต้องการอ่านนัดหมายใน Google Calendar ของผู้ใช้ โดยผู้ใช้ไม่ต้องมอบรหัสผ่านให้แอป ควรใช้อะไร?',
-      choices: ['OAuth 2.0', 'RADIUS', 'TACACS+', 'SNMPv3'],
+      choices: ['OAuth 2.0', 'RADIUS ร่วมกับ 802.1X', 'TACACS+', 'SNMPv3'],
       answer: [0],
       explanation: 'OAuth 2.0 ให้ผู้ใช้อนุญาตแอปเข้าถึงทรัพยากรด้วย access token ที่จำกัดขอบเขต โดยไม่เปิดเผยรหัสผ่าน RADIUS และ TACACS+ ใช้ AAA กับอุปกรณ์เครือข่าย ส่วน SNMPv3 ใช้จัดการอุปกรณ์',
     },
@@ -1559,7 +1559,7 @@ window.MCQ_BANKS['security-plus'] = {
       id: 'd4-14', domain: 4, objective: '4.8', type: 'single',
       stem: 'ทีม SOC ยืนยันแล้วว่าเครื่องหนึ่งติด ransomware และกำลังเข้ารหัสไฟล์ในแชร์เครือข่าย ขั้นตอนถัดไปที่ควรทำก่อนคืออะไร?',
       choices: [
-        'Recovery: กู้ข้อมูลจาก backup',
+        'Recovery: กู้ข้อมูลจาก backup ล่าสุดทันทีที่ยืนยันเหตุ',
         'Lessons learned: ประชุมสรุปบทเรียน',
         'Containment: ตัดเครื่องออกจากเครือข่ายเพื่อหยุดการลุกลาม',
         'Eradication: ฟอร์แมตและติดตั้งเครื่องใหม่',
@@ -1601,7 +1601,7 @@ window.MCQ_BANKS['security-plus'] = {
     {
       id: 'd4-18', domain: 4, objective: '4.1', type: 'single',
       stem: 'บริษัทอนุญาตให้พนักงานนำสมาร์ตโฟนส่วนตัวมาเชื่อมต่ออีเมลองค์กร โดยติดตั้ง MDM profile ที่แยกพื้นที่เก็บข้อมูลงานออกจากแอปส่วนตัวและสั่งลบเฉพาะข้อมูลงานได้เมื่อเครื่องหาย โมเดลนี้คือข้อใด?',
-      choices: ['BYOD พร้อม Containerization', 'COPE แบบปิดการโทรออก', 'CYOD แบบไม่ใช้ MDM', 'Air-gapped kiosk'],
+      choices: ['BYOD พร้อม Containerization', 'COPE แบบปิดการโทรออกและติดตั้ง MDM', 'CYOD แบบไม่ใช้ MDM', 'Air-gapped kiosk'],
       answer: [0],
       explanation: 'BYOD (Bring Your Own Device) ใช้เครื่องส่วนตัวของพนักงาน ร่วมกับ MDM containerization เพื่อแยกและสั่ง remote wipe เฉพาะข้อมูลองค์กร COPE และ CYOD เป็นเครื่องที่บริษัทจัดหาหรือเลือกให้ ไม่ใช่เครื่องส่วนตัวที่พนักงานซื้อเอง',
     },
@@ -1612,7 +1612,7 @@ window.MCQ_BANKS['security-plus'] = {
         'Wireless site survey / Heat map',
         'DNS zone transfer',
         'Static code analysis',
-        'Chain of custody logging',
+        'Chain of custody logging ของอุปกรณ์ AP',
       ],
       answer: [0],
       explanation: 'Wireless site survey และ Heat map ใช้วัดการครอบคลุมของสัญญาณ Wi-Fi ลดจุดอับและลดสัญญาณรั่วไหลออกนอกอาคาร DNS zone transfer เป็นการถ่ายโอนเรคคอร์ด DNS SAST เป็นการตรวจโค้ด และ Chain of custody เกี่ยวกับหลักฐานดิจิทัล',
@@ -1794,7 +1794,7 @@ window.MCQ_BANKS['security-plus'] = {
       stem: 'ทีมไม่สามารถแพตช์ซอฟต์แวร์ตัวหนึ่งได้เพราะจะทำให้แอปพลิเคชันสำคัญของลูกค้าพัง จึงทำเรื่องขออนุมัติยกเว้นชั่วคราวโดยมีกำหนดวันทบทวนและมาตรการชดเชย กระบวนการนี้เรียกว่าอะไร?',
       choices: [
         'Vulnerability exception / exemption',
-        'False negative suppression',
+        'False negative suppression ในรายงานสแกน',
         'Passive reconnaissance',
         'Data sovereignty',
       ],
@@ -1831,7 +1831,7 @@ window.MCQ_BANKS['security-plus'] = {
       choices: [
         'DLP (Data Loss Prevention)',
         'SNMP trap collector',
-        'Vulnerability scanner',
+        'Vulnerability scanner แบบ authenticated',
         'DNS sinkhole',
       ],
       answer: [0],
@@ -1918,7 +1918,7 @@ window.MCQ_BANKS['security-plus'] = {
         'File Integrity Monitoring (FIM)',
         'DNS filtering',
         'Web proxy caching',
-        'Load balancer health check',
+        'Load balancer health check แบบ HTTP',
       ],
       answer: [0],
       explanation: 'FIM เฝ้าระวังและแจ้งเตือนเมื่อไฟล์หรือการตั้งค่าสำคัญถูกแก้ไขโดยเทียบกับ baseline hash DNS filtering บล็อกโดเมนอันตราย Web proxy แคชและกรองเว็บ และ Health check ตรวจว่าเซิร์ฟเวอร์ยังตอบสนองหรือไม่',
@@ -1940,7 +1940,7 @@ window.MCQ_BANKS['security-plus'] = {
       stem: 'ระบบใดวิเคราะห์พฤติกรรมปกติของบัญชีผู้ใช้ (เช่น เวลาเข้างาน ปริมาณดาวน์โหลด ระบบที่เข้าถึง) ด้วย machine learning เพื่อตรวจพบความผิดปกติเมื่อบัญชีถูกขโมยหรือ insider ก่อเหตุ?',
       choices: [
         'User Behavior Analytics (UBA / UEBA)',
-        'Stateless packet filter',
+        'Stateless packet filter ที่ขอบเครือข่ายองค์กร',
         'RAID controller',
         'Certificate Revocation List',
       ],
@@ -1962,7 +1962,7 @@ window.MCQ_BANKS['security-plus'] = {
     {
       id: 'd4-51', domain: 4, objective: '4.5', type: 'single',
       stem: 'ผู้ดูแลระบบ Linux ต้องการบังคับใช้ Mandatory Access Control (MAC) เพื่อจำกัดไม่ให้โปรเซส `httpd` อ่านไฟล์นอกโฟลเดอร์เว็บได้แม้ตัวโปรเซสจะถูกเจาะ กลไกใดในเคอร์เนล Linux ทำหน้าที่นี้?',
-      choices: ['SELinux / AppArmor', 'Cron daemon', 'Bash history', 'Swap partition'],
+      choices: ['SELinux / AppArmor', 'Cron daemon ที่ตั้งสิทธิ์ root', 'Bash history', 'Swap partition'],
       answer: [0],
       explanation: 'SELinux (และ AppArmor) เป็น Mandatory Access Control ที่จำกัดสิทธิ์โปรเซสตาม context/policy แม้โปรเซสถูกเจาะ Cron ใช้ตั้งเวลา Bash history เก็บประวัติคำสั่ง และ Swap เป็นพื้นที่หน่วยความจำเสมือน',
     },
@@ -1981,7 +1981,7 @@ window.MCQ_BANKS['security-plus'] = {
     {
       id: 'd4-53', domain: 4, objective: '4.6', type: 'single',
       stem: 'บริษัทต้องการเชื่อมต่อระบบยืนยันตัวตนของพนักงานให้ล็อกอินครั้งเดียวแล้วใช้งานได้ทั้งแอปภายในและแอปคลาวด์ของพันธมิตรข้ามองค์กร แนวคิดนี้เรียกว่าอะไร?',
-      choices: ['Federation และ Single Sign-On (SSO)', 'Password vaulting เฉพาะเครื่อง', 'MAC filtering', 'Port security'],
+      choices: ['Federation และ Single Sign-On (SSO)', 'Password vaulting เฉพาะเครื่องของพนักงาน', 'MAC filtering', 'Port security'],
       answer: [0],
       explanation: 'Identity Federation เชื่อมความไว้วางใจข้ามองค์กร/ระบบ เพื่อให้ทำ Single Sign-On (SSO) ได้ Password vaulting แค่เก็บรหัสผ่าน MAC filtering กรองที่อยู่การ์ดแลน และ Port security จำกัด MAC บนพอร์ตสวิตช์',
     },
@@ -2002,7 +2002,7 @@ window.MCQ_BANKS['security-plus'] = {
       stem: 'พนักงานลาออกในวันศุกร์เวลา 17:00 น. แต่ฝ่าย IT เพิ่งปิดบัญชีในสัปดาห์ถัดไป ความเสี่ยงจากการละเลยขั้นตอนใดในวงจร IAM?',
       choices: [
         'De-provisioning user accounts',
-        'Identity proofing',
+        'Identity proofing ของพนักงานใหม่',
         'Federation metadata signing',
         'Biometric enrollment',
       ],
@@ -2014,7 +2014,7 @@ window.MCQ_BANKS['security-plus'] = {
       stem: 'ทุกไตรมาส หัวหน้าฝ่ายต้องทบทวนรายชื่อพนักงานในทีมและกดยืนยันว่าแต่ละคนยังสมควรถือสิทธิ์เข้าถึงระบบการเงินอยู่หรือไม่ กระบวนการนี้เรียกว่าอะไร?',
       choices: [
         'Access attestation / Access review',
-        'Ephemeral credential generation',
+        'Ephemeral credential generation รายไตรมาส',
         'Password spraying',
         'ARP inspection',
       ],
@@ -2026,7 +2026,7 @@ window.MCQ_BANKS['security-plus'] = {
       stem: 'นโยบายสิทธิ์เข้าถึงแบบใดที่ตัดสินใจอนุญาตโดยประเมินหลายปัจจัยร่วมกัน เช่น ตำแหน่งงาน + แผนก + ระดับความปลอดภัยของอุปกรณ์ + สถานที่ตั้งในขณะนั้น?',
       choices: [
         'Attribute-Based Access Control (ABAC)',
-        'Discretionary Access Control (DAC)',
+        'Discretionary Access Control (DAC) ตามเจ้าของข้อมูล',
         'Static ACL แบบ IP อย่างเดียว',
         'Shared group password',
       ],
@@ -2209,7 +2209,7 @@ window.MCQ_BANKS['security-plus'] = {
       choices: [
         'Firewall logs และ IDS/IPS logs',
         'แผนผังการจัดโต๊ะทำงาน',
-        'บันทึกการเข้าอบรมพนักงานใหม่',
+        'บันทึกการเข้าอบรมพนักงานใหม่ของฝ่ายบุคคล',
         'ใบเสร็จค่าบริการอินเทอร์เน็ต',
       ],
       answer: [0],
@@ -2232,7 +2232,7 @@ window.MCQ_BANKS['security-plus'] = {
       stem: 'ผู้บริหารต้องการเห็นภาพรวมแนวโน้มเหตุการณ์ความปลอดภัย จำนวน alert ที่ปิดได้ และเวลาตอบสนองเฉลี่ย (MTTR) ในแต่ละสัปดาห์โดยไม่ต้องอ่าน raw log ทีละบรรทัด แหล่งข้อมูลใดตอบโจทย์ที่สุด?',
       choices: [
         'Automated reports และ Security dashboards',
-        'ไฟล์ PCAP ดิบขนาด 500 GB',
+        'ไฟล์ PCAP ดิบขนาด 500 GB ของทุกเซกเมนต์เครือข่าย',
         'ตาราง routing table ของสวิตช์',
         'Hex dump ของหน่วยความจำ RAM',
       ],
@@ -2393,7 +2393,7 @@ window.MCQ_BANKS['security-plus'] = {
     {
       id: 'd5-18', domain: 5, objective: '5.1', type: 'single',
       stem: 'ในโครงสร้างบทบาทหน้าที่ด้านข้อมูล ใครเป็นผู้รับผิดชอบด้านเทคนิคประจำวัน เช่น การตั้งค่าสิทธิ์ การสำรองข้อมูล และการดูแลฐานข้อมูลตามคำสั่งของเจ้าของข้อมูล?',
-      choices: ['Data owner', 'Data subject', 'External auditor', 'Data custodian / steward'],
+      choices: ['Data owner (เจ้าของข้อมูล)', 'Data subject', 'External auditor', 'Data custodian / steward'],
       answer: [3],
       explanation: 'Data custodian / steward ดูแลการปฏิบัติการด้านเทคนิคและการปกป้องข้อมูลตามนโยบายที่ Data owner กำหนด Data subject คือเจ้าของข้อมูลส่วนบุคคล และ External auditor เป็นผู้ตรวจสอบอิสระ',
     },
@@ -2503,7 +2503,7 @@ window.MCQ_BANKS['security-plus'] = {
       choices: [
         'Vendor monitoring หลังเลิกสัญญา',
         'Vendor due diligence / Security questionnaire review',
-        'Penetration testing ของพนักงานภายใน',
+        'Penetration testing ของพนักงานภายในฝ่าย HR ก่อนย้ายระบบขึ้นคลาวด์',
         'Incident eradication',
       ],
       answer: [1],
@@ -2576,7 +2576,7 @@ window.MCQ_BANKS['security-plus'] = {
         'Data processor และ Data subject',
         'Data custodian และ Data subject',
         'Data controller และ Data processor',
-        'External auditor และ Data owner',
+        'External auditor และ Data owner ตามลำดับ',
       ],
       answer: [2],
       explanation: 'ผู้ที่กำหนดวัตถุประสงค์และวิธีการประมวลผลคือ Data controller (บริษัทขายสินค้า) และผู้ที่ประมวลผลตามคำสั่งคือ Data processor (ผู้ให้บริการคลาวด์) Data subject คือลูกค้าเจ้าของข้อมูล',
@@ -2599,7 +2599,7 @@ window.MCQ_BANKS['security-plus'] = {
       choices: [
         'Attestation and acknowledgement',
         'Penetration testing',
-        'Vulnerability scanning',
+        'Vulnerability scanning ของระบบ HR ประจำปี',
         'Passive reconnaissance',
       ],
       answer: [0],
@@ -2657,7 +2657,7 @@ window.MCQ_BANKS['security-plus'] = {
       id: 'd5-42', domain: 5, objective: '5.5', type: 'single',
       stem: 'ก่อนลงมือยิงสแกนเป้าหมาย ทีมทดสอบเก็บข้อมูลจากแหล่งเปิด เช่น ค้นหาอีเมลพนักงานจาก LinkedIn, ดูข้อมูล WHOIS และบันทึก DNS สาธารณะ โดยไม่ส่งแพ็กเก็ตแตะเซิร์ฟเวอร์เป้าหมายโดยตรง กิจกรรมนี้คือข้อใด?',
       choices: [
-        'Active reconnaissance',
+        'Active reconnaissance และ footprinting',
         'Physical penetration testing',
         'Passive reconnaissance (OSINT)',
         'Integrated defensive exercise',
@@ -2669,7 +2669,7 @@ window.MCQ_BANKS['security-plus'] = {
       id: 'd5-43', domain: 5, objective: '5.5', type: 'single',
       stem: 'องค์กรต้องการการรับรองที่เป็นกลางและน่าเชื่อถือต่อคู่ค้าภายนอกว่าควบคุมความปลอดภัยเป็นไปตามมาตรฐานจริง ควรเลือกการตรวจสอบประเภทใด?',
       choices: [
-        'Internal self-assessment ของทีม IT เอง',
+        'Internal self-assessment ของทีม IT เองพร้อมรายงานผู้บริหาร',
         'แบบสอบถามความคิดเห็นพนักงาน',
         'การตรวจเฉพาะโต๊ะทำงาน',
         'External / Independent third-party audit',
@@ -2693,7 +2693,7 @@ window.MCQ_BANKS['security-plus'] = {
       id: 'd5-45', domain: 5, objective: '5.5', type: 'single',
       stem: 'ผู้ทดสอบเจาะระบบได้รับอนุญาตให้ทดสอบการแอบอ้างตัวตนเดินตามพนักงานเข้าอาคาร และทดลองเสียบอุปกรณ์ทดสอบในพอร์ตแลนห้องประชุม การทดสอบนี้คือประเภทใด?',
       choices: [
-        'Cloud configuration audit',
+        'Cloud configuration audit ของระบบอาคาร',
         'Physical penetration testing',
         'Static code review',
         'Passive DNS lookup',
@@ -2780,7 +2780,7 @@ window.MCQ_BANKS['security-plus'] = {
         'สายชาร์จอาจกินไฟมากจนเบรกเกอร์อาคารตัด',
         'สาย USB อาจทำให้หน้าจอเปลี่ยนความละเอียดเอง',
         'สายชาร์จหรือแฟลชไดรฟ์แปลกปลอมอาจฝังชิปโจมตี (เช่น keystroke injection) หรือมัลแวร์ไว้ภายใน',
-        'สาย USB สามารถขโมยใบรับรอง Root CA จากตู้แร็กเซิร์ฟเวอร์โดยไม่ต้องเสียบเครื่อง',
+        'สาย USB สามารถขโมยใบรับรอง Root CA จากตู้แร็กเซิร์ฟเวอร์ในอาคารได้โดยไม่ต้องเสียบเข้ากับเครื่องใดเลย',
       ],
       answer: [2],
       explanation: 'สายเคเบิลดัดแปลง (เช่น O.MG cable) และสื่อพกพาแปลกปลอมสามารถแอบฉีดคำสั่งแป้นพิมพ์หรือปล่อยมัลแวร์เมื่อเสียบเข้าเครื่องได้ ไม่ใช่ปัญหาเบรกเกอร์ ความละเอียดจอ หรือขโมยข้อมูลโดยไม่เชื่อมต่อ',
