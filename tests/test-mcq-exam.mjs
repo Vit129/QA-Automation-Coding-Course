@@ -240,9 +240,9 @@ console.log('🧪 Running Security+ & CT-SEC MCQ exam tests...');
   console.log('✓ Test 7: CT-STA and CT-STE allocation and exam building follow their chapter weights');
 }
 
-// 8. Answer-length giveaway guard: per ISTQB bank, correct choice is strictly longest in <= 40% of single-answer questions.
+// 8. Answer-length giveaway guard: per bank (Security+ and ISTQB), correct choice is strictly longest in <= 40% of single-answer questions.
 {
-  for (const istqbBank of [ctsecBank, ctstaBank, ctsteBank]) {
+  for (const istqbBank of [secPlusBank, ctsecBank, ctstaBank, ctsteBank]) {
     const singles = istqbBank.questions.filter((q) => q.type === 'single');
     let strictlyLongest = 0;
     for (const q of singles) {
