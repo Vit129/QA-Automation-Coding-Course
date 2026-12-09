@@ -1,0 +1,21 @@
+exam/istqb-ctste-mcq.js
+  s_73c984872c48e5::t_c352e819e4c19f 8,650,652-655,657-658,834-835,837-841,843-844,959,961-964,966-967,1070,1072-1075,1077-1078,1256,1258-1261,1263-1264,1293,1295-1298,1300-1301,1429,1431-1434,1436-1437,1480,1482-1485,1488,1504,1506-1509,1511-1512
+tests/test-mcq-exam.mjs
+  s_73c984872c48e5::t_c70bf98dc474bd 87-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "764ce92f2c072752a11b202844219f72efc8e506",
+  "prompts": {},
+  "sessions": {
+    "s_73c984872c48e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a6e79af9-503a-4ff7-aaf0-b55e999cc29a",
+        "model": "unknown"
+      },
+      "human_author": "Vit129 <vitosk129@gmail.com>"
+    }
+  }
+}
