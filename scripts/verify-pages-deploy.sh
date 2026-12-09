@@ -32,7 +32,16 @@ dispatch_retry() {
 verify_live() {
   local live
   live="$(curl -fsSL "$SITE_URL/deploy-info.json?nocache=$(date +%s)")"
-  EXPECTED_SHA="$SOURCE_SHA" EXPECTED_VERSION="$(node -p "require('./package.json').version")" EXPECTED_BUILD="$(node -p "require('./version.json').version")" LIVE_INFO="$live" node -e 'const i=JSON.parse(process.env.LIVE_INFO); for(const k of ["commit","version","build"]){const e=process.env[`EXPECTED_${k.toUpperCase()}`]; if(String(i[k])!==String(e)){console.error(`Live ${k} ${i[k]} does not match ${e}`);process.exit(1)}}'
+  EXPECTED_COMMIT="$SOURCE_SHA" EXPECTED_VERSION="$(node -p "require('./package.json').version")" EXPECTED_BUILD="$(node -p "require('./version.json').version")" LIVE_INFO="$live" node -e 'const i=JSON.parse(process.env.LIVE_INFO); for(const k of ["commit","version","build"]){const e=process.env[`EXPECTED_${k.toUpperCase()}`]; if(String(i[k])!==String(e)){console.error(`Live ${k} ${i[k]} does not match ${e}`);process.exit(1)}}'
+}
+# A finished Pages run can take a few minutes to reach the CDN. Poll before treating the
+# deploy as failed, so a slow CDN does not trigger a redundant (and flaky) redeploy.
+wait_live() {
+  for attempt in {1..18}; do
+    verify_live 2>/dev/null && return 0
+    sleep 10
+  done
+  verify_live
 }
 
 for attempt in {1..30}; do
@@ -45,9 +54,9 @@ if ! gh run watch "$RUN_ID" --exit-status; then
   RUN_ID="$(dispatch_retry "$RUN_ID")"
   gh run watch "$RUN_ID" --exit-status
 fi
-if ! verify_live; then
+if ! wait_live; then
   RUN_ID="$(dispatch_retry "$RUN_ID")"
   gh run watch "$RUN_ID" --exit-status
-  verify_live
+  wait_live
 fi
 echo "Pages is serving $SOURCE_SHA (v$(node -p "require('./package.json').version"), build $(node -p "require('./version.json').version")) at $SITE_URL"
