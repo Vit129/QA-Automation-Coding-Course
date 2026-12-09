@@ -1,0 +1,23 @@
+exam/istqb-ctsta-mcq.js
+  s_73c984872c48e5::t_13379ce6bc4ddc 8-10,526-1505
+exam/istqb-ctste-mcq.js
+  s_73c984872c48e5::t_1366e80e94dc49 8-10,538-1525
+tests/test-mcq-exam.mjs
+  s_73c984872c48e5::t_d6d621210933c8 75-78,80,85-88,90,97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "58ea16d53784dfbdd33fb072bde26402f28c943e",
+  "prompts": {},
+  "sessions": {
+    "s_73c984872c48e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a6e79af9-503a-4ff7-aaf0-b55e999cc29a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <vitosk129@gmail.com>"
+    }
+  }
+}
