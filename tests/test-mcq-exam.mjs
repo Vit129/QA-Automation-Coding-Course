@@ -72,27 +72,29 @@ console.log('🧪 Running Security+ & CT-SEC MCQ exam tests...');
     {
       bank: ctstaBank,
       id: 'istqb-ctsta',
-      total: 40,
-      single: 33,
-      multi: 7,
+      total: 120,
+      examSize: 40,
+      single: 99,
+      multi: 21,
       minutes: 90,
-      chapters: { 1: 6, 2: 6, 3: 10, 4: 6, 5: 7, 6: 5 },
+      chapters: { 1: 18, 2: 18, 3: 30, 4: 18, 5: 21, 6: 15 },
     },
     {
       bank: ctsteBank,
       id: 'istqb-ctste',
-      total: 40,
-      single: 30,
-      multi: 10,
+      total: 120,
+      examSize: 40,
+      single: 91,
+      multi: 29,
       minutes: 75,
-      chapters: { 1: 6, 2: 7, 3: 5, 4: 4, 5: 4, 6: 4, 7: 4, 8: 3, 9: 3 },
+      chapters: { 1: 18, 2: 21, 3: 15, 4: 12, 5: 12, 6: 12, 7: 12, 8: 9, 9: 9 },
     },
   ];
   for (const spec of istqbSpecs) {
     const probs = L.validateBank(spec.bank);
     assert.strictEqual(probs.length, 0, `${spec.id} bank has structural problems:\n` + probs.join('\n'));
     assert.strictEqual(spec.bank.questions.length, spec.total, `${spec.id} total count`);
-    assert.strictEqual(spec.bank.defaultCount, spec.total, `${spec.id} defaultCount`);
+    assert.strictEqual(spec.bank.defaultCount, spec.examSize, `${spec.id} defaultCount`);
     assert.strictEqual(spec.bank.defaultMinutes, spec.minutes, `${spec.id} defaultMinutes`);
     const singles = spec.bank.questions.filter((q) => q.type === 'single');
     const multis = spec.bank.questions.filter((q) => q.type === 'multi');
