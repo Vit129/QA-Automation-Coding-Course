@@ -6,8 +6,9 @@
 //
 // `domain` is the CT-STA syllabus chapter (1-6). `objective` is the official Learning Objective ID
 // (e.g. 'STA-1.1.1'). Contains 120 items (99 single-select with 4 choices, 21 multi-select "Select TWO"
-// with 5 choices): three non-overlapping 40-item mock exams, each weighted by the official CT-STA
-// chapter distribution (6, 6, 10, 6, 7, 5).
+// with 5 choices): three non-overlapping 40-item mock exams, each weighted by the CT-STA chapter
+// distribution (6, 6, 10, 6, 7, 5). K-level mix per 120: K2 54 / K3 54 / K4 12, i.e. 18/18/4 per 40,
+// matching ISTQB CT-STA Sample Exam A v1.0 (the official exam tables v1.21 publish neither split).
 // Shape and rules are enforced by tests/test-mcq-exam.mjs via McqLogic.validateBank().
 
 window.MCQ_BANKS = window.MCQ_BANKS || {};
@@ -844,15 +845,15 @@ window.MCQ_BANKS['istqb-ctsta'] = {
     },
     {
       id: 'sta-3-13', domain: 3, objective: 'STA-3.1.2', type: 'single',
-      stem: 'องค์กรต้องการคำนวณมูลค่าความเสียหายต่อปีที่คาดว่าจะเกิดจากเหตุข้อมูลรั่ว เพื่อเทียบกับค่าใช้จ่ายของ control ใหม่ วิธีวิเคราะห์ใดเหมาะสม?',
+      stem: 'ทีมใช้ ALE จัดลำดับความเสี่ยงสองรายการ: (A) ข้อมูลลูกค้าทั้งหมดรั่ว ความเสียหาย 200 ล้านบาท โอกาสเกิด 1 ครั้งใน 100 ปี (B) เว็บล่มช่วงสั้น ๆ ความเสียหายครั้งละ 100,000 บาท เกิดปีละ 20 ครั้ง ข้อสรุปใดเหมาะสมที่สุด?',
       choices: [
-        'Qualitative analysis โดยให้ผู้เชี่ยวชาญจัดระดับเป็นสูง กลาง ต่ำ แล้วนำระดับนั้นไปเทียบกับราคาโดยตรง',
-        'Quantitative analysis เช่น ALE = SLE × ARO',
-        'ไม่ต้องวิเคราะห์ เพราะ control ด้านความปลอดภัยทุกตัวคุ้มค่าเสมอไม่ว่าจะมีราคาเท่าใดก็ตาม',
-        'ใช้ความเห็นของผู้ขาย control เป็นหลัก เพราะผู้ขายรู้จักผลิตภัณฑ์และความเสี่ยงของลูกค้าดีที่สุด',
+        'ทั้งสองเสี่ยงเท่ากันเพราะ ALE เท่ากัน จึงควรจัดสรรการทดสอบให้เท่ากันทุกประการ',
+        'B สำคัญกว่าเพราะเกิดบ่อยกว่ามาก ส่วน A แทบไม่เกิดขึ้นจริงจึงตัดออกจากแผนทดสอบได้',
+        'ALE เท่ากันแต่ผลกระทบของ A อาจเกินที่องค์กรรับได้ ต้องเสริมการประเมินด้วย impact',
+        'ควรเปลี่ยนไปใช้ CVSS แทน ALE เพราะ CVSS รวมผลกระทบทางธุรกิจขององค์กรไว้ครบแล้ว',
       ],
-      answer: [1],
-      explanation: 'STA-3.1.2 (K3): การเทียบความคุ้มค่าเป็นตัวเงินต้องใช้ quantitative analysis เช่น Annualized Loss Expectancy = Single Loss Expectancy × Annual Rate of Occurrence ระดับ qualitative เทียบกับราคาโดยตรงไม่ได้ control ไม่ได้คุ้มค่าเสมอ และความเห็นผู้ขายมีส่วนได้เสีย',
+      answer: [2],
+      explanation: 'STA-3.1.2 (K4): ALE ของทั้งสองเท่ากัน (200 ล้าน × 0.01 = 2 ล้าน และ 100,000 × 20 = 2 ล้าน) แต่ค่าเฉลี่ยซ่อนความต่างของรูปแบบความเสี่ยง เหตุ A มีโอกาสต่ำแต่ผลกระทบอาจเกินกว่าที่องค์กรรับได้ เช่น ค่าปรับหรือการสูญเสียลูกค้าจำนวนมาก จึงต้องเสริมการประเมินด้วยผลกระทบและ risk tolerance ไม่ใช่ใช้ ALE อย่างเดียว การจัดสรรเท่ากันทุกประการละเลยความต่างนี้ การตัด A ออกเพราะโอกาสต่ำเป็นอันตราย และ CVSS วัดความรุนแรงทางเทคนิคของช่องโหว่ ไม่ได้รวมผลกระทบทางธุรกิจขององค์กร',
     },
     {
       id: 'sta-3-14', domain: 3, objective: 'STA-3.1.2', type: 'single',
