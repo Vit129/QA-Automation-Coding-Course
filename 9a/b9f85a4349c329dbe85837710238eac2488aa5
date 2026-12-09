@@ -1,0 +1,23 @@
+exam/istqb-ctsta-mcq.js
+  s_73c984872c48e5::t_6872a8e9a608e8 562,610,671,684,745,782,794,806,904,941,1076,1088,1161,1210,1284,1369,1381,1394,1419,1468
+exam/istqb-ctste-mcq.js
+  s_73c984872c48e5::t_87e7d25e5122dd 609,646,658,696,745,769,794,806,818,844,881,893,905,967,979,1066,1078,1239,1264,1276,1289,1301,1313,1337,1375,1388,1437,1488,1500,1512,1525
+tests/test-mcq-exam.mjs
+  s_73c984872c48e5::t_cfe29019550bee 262-283
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9ab9f85a4349c329dbe85837710238eac2488aa5",
+  "prompts": {},
+  "sessions": {
+    "s_73c984872c48e5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a6e79af9-503a-4ff7-aaf0-b55e999cc29a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <vitosk129@gmail.com>"
+    }
+  }
+}
