@@ -35,6 +35,14 @@ Two ways to use this course:
 - **Always up to date, no git needed:** open **https://vit129.github.io/QA-Automation-Coding-Course/** — publishing a GitHub Release deploys automatically; workflow dispatch supports a build-only deployment.
 - **Offline / local copy:** `git clone` the repo and open `index.html` directly. This is read-only for learning — no need to push anything back. The landing page checks `version.json` against this repo on load and shows a banner if your clone is behind; run `git pull origin main` to catch up.
 
+## Documentation
+
+This repository uses the 4+1 living documentation model:
+- **[PRODUCT.md](PRODUCT.md)** — Vision, target users, 17 tracks, core features, and learning terms (`Track`, `Lesson`)
+- **[DESIGN.md](DESIGN.md)** — Dark-theme design tokens, typography, and component conventions
+- **[PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)** — Repository tree, role-to-path map, entry points, deviations, and test commands
+- **[ARCHITECTURE.md](ARCHITECTURE.md)** — Technical constraints, stack, domain language (`Sandbox`, `Validator`, `Progress Sync`, `Code Template`), testing invariants, and [ADRs](docs/adr/)
+
 ## License
 
 MIT — see [LICENSE](./LICENSE).

@@ -1,5 +1,13 @@
 # Design System
 
+> Companion to [README.md](README.md) (overview & run), [PRODUCT.md](PRODUCT.md) (vision & tracks), [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) (layout & entry points), and [ARCHITECTURE.md](ARCHITECTURE.md) (system design & ADRs).
+
+## Entry Points & Surfaces
+- Main course portal: [index.html](index.html)
+- Mock exam UI: [exam/index.html](exam/index.html)
+- Track sandboxes: per-track `index.html` and `style.css` (for example [Playwright/index.html](Playwright/index.html), [Playwright/style.css](Playwright/style.css), and [Tech-Builder/style.css](Tech-Builder/style.css))
+- Shared syntax highlighting: [shared/editor-highlight.js](shared/editor-highlight.js)
+
 ## Design Direction
 Dark-theme developer sandbox — code-first, minimal chrome, per-track accent color for quick visual identification.
 
@@ -28,4 +36,4 @@ Source: per-track `style.css` + `index.html` CSS custom properties (not perfectl
 - Fully unifying accent colors across tracks — per-track color is the intended visual cue, not an inconsistency to fix
 
 ---
-Sourced from `Playwright/style.css`, `index.html`, and cross-track CSS custom properties as of 2026-07-18.
+Sourced from [Playwright/style.css](Playwright/style.css), [Tech-Builder/style.css](Tech-Builder/style.css), [shared/editor-highlight.js](shared/editor-highlight.js), and [index.html](index.html) as of 2026-07-18 (updated through 2026-08-29).
