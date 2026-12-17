@@ -25,7 +25,7 @@
 /
 ├── index.html                  # Course portal landing page
 ├── version.json                # Version check metadata
-├── exam/                       # Mixed exam page: code mode + Security+ MCQ mode (mcq-logic.js, security-plus-mcq.js)
+├── exam/                       # Mixed mock exam: MCQ mode (ISTQB CT-SEC 135 Qs, CT-STA 120 Qs, CT-STE 120 Qs, Security+ SY0-701 270 Qs; mcq-logic.js) + optional code mode
 ├── shared/                     # Shared editor enhancements, engine, syntax highlight
 ├── docs/                       # Architectural Decision Records (ADRs) & documentation
 ├── Playwright/                 # Playwright UI & Visual Regression test automation track (33 lessons)
@@ -35,10 +35,13 @@
 ├── DB-Design-SQL/              # Database design & AlaSQL track
 ├── CLI-Essentials/             # Git, Vim & Unix shell track
 ├── Modern-CLI-Tools/           # Modern fast CLI productivity track
-├── Security-Testing/           # AppSec, Cyber Defense & CompTIA Security+ track
+├── Security-Testing/           # AppSec, Cyber Defense, CompTIA Security+ & Module 10 non-coding QA security (53 lessons)
 ├── Accessibility-Testing/      # axe-core & accessibility track
+├── Visual-Regression-Testing/  # Playwright screenshot diffing track (12 lessons)
 ├── CI-CD-Pipeline/             # GitHub Actions CI/CD track
-├── OOP-Fundamentals/          # OOP & Test Automation Framework Architecture track (38 lessons)
+├── Framework-Design/           # Test automation framework structure track (13 lessons)
+├── OOP-Fundamentals/           # OOP & Test Automation Framework Architecture track (38 lessons)
+├── Programming-Paradigms/      # Functional, imperative, declarative & reactive paradigms (12 lessons)
 ├── Data-Structures-Algorithms/ # DSA for QA engineers track
 ├── Tech-Builder/               # Agentic & Concurrency Engineering track (28 lessons)
 └── Final-Project/              # Multi-phase capstone project

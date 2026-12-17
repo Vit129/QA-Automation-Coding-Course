@@ -11,7 +11,7 @@ Browser-based code sandbox course for learning QA automation. No backend; the st
 - **DB-Design-SQL** — SQL + database design, Normal Forms (1NF-BCNF), runs real queries in-browser via AlaSQL
 - **CLI-Essentials** — Git, Vim & Unix cheat sheet
 - **Modern-CLI-Tools** — zoxide, fd, ripgrep, bat, eza, fzf, jq (Modern fast CLI productivity)
-- **Security-Testing** — AppSec & Cyber Defense: CompTIA Security+ (SY0-701) core, STRIDE, cryptography, PKI, OWASP Top 10 (SQLi, XSS, IDOR, SSRF, JWT), WAF, DevSecOps & Incident Response
+- **Security-Testing** — AppSec & Cyber Defense: CompTIA Security+ (SY0-701) core, STRIDE, cryptography, PKI, OWASP Top 10 (SQLi, XSS, IDOR, SSRF, JWT), WAF, DevSecOps, Incident Response, plus 10 non-coding QA security lessons (Module 10)
 - **Accessibility-Testing** — axe-core, ARIA, keyboard navigation
 - **Visual-Regression-Testing** — Playwright screenshot diffing
 - **CI-CD-Pipeline** — GitHub Actions YAML
@@ -23,6 +23,8 @@ Browser-based code sandbox course for learning QA automation. No backend; the st
 - **Final-Project** — Capstone project integrating full-cycle automation and engineering practices
 
 Each track is a static HTML/CSS/JS page: theory → code template (`WRITE YOUR CODE HERE`) → validation → hint → solution. Progress saves to `localStorage`.
+
+A **Mixed Mock Exam** (`exam/`) is also included: MCQ mode (default) with practice banks for ISTQB CT-SEC (135 questions), ISTQB CT-STA (120 questions), ISTQB CT-STE (120 questions), and CompTIA Security+ SY0-701 (270 questions), plus optional code-mode practice.
 
 ## Run
 

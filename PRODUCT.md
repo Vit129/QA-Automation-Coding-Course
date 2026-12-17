@@ -5,7 +5,7 @@ Browser-based, no-backend, no-build-step interactive code sandbox for learning Q
 
 ## Target Users
 - Self-learners and QA Engineers expanding into test automation, performance engineering, and CI/CD pipelines.
-- Software Developers and QA Engineers career-switching into Cybersecurity and Application Security (AppSec), preparing for industry certifications such as **CompTIA Security+ (SY0-701)**, **eJPT**, and **PortSwigger Certified Web Security Practitioner (BSCP)**.
+- Software Developers and QA Engineers career-switching into Cybersecurity and Application Security (AppSec), preparing for industry certifications such as **CompTIA Security+ (SY0-701)**, **ISTQB Security (CT-SEC, CT-STA, CT-STE)**, **eJPT**, and **PortSwigger Certified Web Security Practitioner (BSCP)**, as well as manual QA engineers learning non-coding security testing.
 - Engineers mastering command-line mastery (CLI essentials & modern fast rust-based tools) and system architecture.
 
 ## Core Problems
@@ -14,24 +14,27 @@ Browser-based, no-backend, no-build-step interactive code sandbox for learning Q
 - Fragmented resources: rarely does a single platform bridge test automation, database design, computer science paradigms, and deep application security defense in one cohesive curriculum.
 
 ## Core Features
-- **13 Tracks (315+ Interactive Lessons):**
-  1. **Playwright UI & Visual Regression Testing** — E2E automation, locators, fixtures, network mocking, pixel diffing, dynamic masking, and viewport thresholds (33 lessons)
-  2. **Robot Framework Native UI Testing** — Keyword-driven automation & Appium patterns
-  3. **Playwright API Testing** — REST endpoints, assertions, auth, payload schemas
-  4. **Performance Testing (k6)** — Virtual users, thresholds, load/stress scenarios
-  5. **Database Design & SQL** — Relational algebra, normal forms (1NF-BCNF), runs real in-browser AlaSQL
-  6. **CLI Essentials** — Git, Vim, Unix shell pipelines & stream processing
-  7. **Modern CLI Tools** — Fast modern tools (`zoxide`, `fd`, `ripgrep`, `bat`, `eza`, `fzf`, `jq`)
-  8. **AppSec & Cyber Defense** — CompTIA Security+ (SY0-701) core, STRIDE threat modeling, Cryptography, PKI, OWASP Top 10 (SQLi, XSS, IDOR, SSRF, JWT), WAF rules, DevSecOps SAST/Secret scanning, and NIST incident response
-  9. **Accessibility Testing (a11y)** — `axe-core`, WCAG 2.2, ARIA attributes, keyboard navigation
-  10. **CI/CD Pipeline** — GitHub Actions YAML workflows, caching, test matrix
-  11. **OOP & Test Automation Framework Architecture** — OOP principles, SOLID, design patterns (Factory, Builder, Strategy), custom fixtures, POM, test data management, and parallel worker isolation (38 lessons)
-  12. **Data Structures & Algorithms** — Big-O, arrays, hash maps, queues, stacks, trees/graphs for automation
-  13. **Become a Tech Builder (Agentic & Concurrency Engineering)** — Agentic engineering, resilient backends, AST dependency analysis, offline-first sync, functional architecture, and concurrency management (28 lessons)
-  - **Final Project Capstone** — Multi-phase integration project
+- **17 Tracks (393 Interactive Lessons):**
+  1. **Playwright** — TypeScript E2E automation, locators, fixtures, network mocking (33 lessons)
+  2. **Robot Framework** — Keyword-driven automation & Appium patterns (18 lessons)
+  3. **API Testing** — REST endpoints, assertions, auth, payload schemas (15 lessons)
+  4. **Performance Testing (k6)** — Virtual users, thresholds, load/stress scenarios (12 lessons)
+  5. **Database Design & SQL** — Relational algebra, normal forms (1NF-BCNF), runs real in-browser AlaSQL (18 lessons)
+  6. **CLI Essentials** — Git, Vim, Unix shell pipelines & stream processing (66 lessons)
+  7. **Modern CLI Tools** — Fast modern tools (`zoxide`, `fd`, `ripgrep`, `bat`, `eza`, `fzf`, `jq`) (18 lessons)
+  8. **Security Testing (AppSec & Cyber Defense)** — CompTIA Security+ (SY0-701) core, STRIDE threat modeling, Cryptography, PKI, OWASP Top 10 (SQLi, XSS, IDOR, SSRF, JWT), WAF rules, DevSecOps SAST/Secret scanning, NIST incident response, plus 10 non-coding QA security lessons in Module 10 (53 lessons)
+  9. **Accessibility Testing (a11y)** — `axe-core`, WCAG 2.2, ARIA attributes, keyboard navigation (13 lessons)
+  10. **Visual Regression Testing** — Playwright screenshot diffing, dynamic masking, and viewport thresholds (12 lessons)
+  11. **CI/CD Pipeline** — GitHub Actions YAML workflows, caching, test matrix (13 lessons)
+  12. **Framework Design** — Test automation project structure, fixtures, DRY, and reporting (13 lessons)
+  13. **OOP Fundamentals** — OOP principles, SOLID, design patterns (Factory, Builder, Strategy), POM, test data management, and parallel worker isolation (38 lessons)
+  14. **Programming Paradigms** — Functional, imperative, declarative, and reactive programming for automation (12 lessons)
+  15. **Data Structures & Algorithms** — Big-O, arrays, hash maps, queues, stacks, trees/graphs for automation (22 lessons)
+  16. **Tech Builder (Agentic & Concurrency Engineering)** — Agentic engineering, resilient backends, AST dependency analysis, offline-first sync, functional architecture, and concurrency management (28 lessons)
+  17. **Final Project Capstone** — Multi-phase integration project (9 lessons)
 - **Per-lesson flow:** Theory block → interactive code template (`WRITE YOUR CODE HERE`) → client-side validation runner → hint → reference solution.
 - **Progress saved to `localStorage`** + JSON import/export for cross-device state portability (ADR 0001).
-- **Mixed Exam Mode (`exam/`)** for comprehensive cross-track knowledge assessment.
+- **Mixed Exam Mode (`exam/`)** for comprehensive assessment: defaults to MCQ mode with ISTQB CT-SEC (135 questions), ISTQB CT-STA (120 questions, K2/K3/K4 sample-exam mix), ISTQB CT-STE (120 questions, K2/K3/K4 exam mix), and CompTIA Security+ SY0-701 (270 questions), plus optional code-mode practice.
 - **Zero operational overhead:** 100% static client-side app hosted on GitHub Pages.
 
 ## Out of Scope
