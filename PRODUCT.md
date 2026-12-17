@@ -1,5 +1,7 @@
 # Product
 
+> Companion to [README.md](README.md) (overview & run), [DESIGN.md](DESIGN.md) (visual system), [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) (layout & tests), and [ARCHITECTURE.md](ARCHITECTURE.md) (system design, technical domain language & ADRs).
+
 ## Vision
 Browser-based, no-backend, no-build-step interactive code sandbox for learning QA automation, software engineering fundamentals, and application security (AppSec / Cyber Defense) — theory, interactive code in-browser, and instant client-side validation.
 
@@ -40,6 +42,15 @@ Browser-based, no-backend, no-build-step interactive code sandbox for learning Q
 ## Out of Scope
 - Remote backend runners / virtual machines / cloud user databases.
 - Manual grading or proctoring services.
+
+## Domain Terms
+
+Product and curriculum vocabulary used across the course (see [ARCHITECTURE.md](ARCHITECTURE.md#domain-language) for technical/sandbox terms):
+
+- **Track**: A dedicated learning syllabus covering a specific automation or QA discipline (e.g. Playwright, Robot Framework, API Testing, Performance Testing, DB Design/SQL, Security).
+  _Avoid_: Course, Topic, Subject
+- **Lesson**: A discrete learning unit within a track containing theory, an editable code template, in-browser validation, hints, and a reference solution.
+  _Avoid_: Chapter, Lecture, Assignment
 
 ## Success Metrics
 - Learner completes tracks and passes in-browser validation for each exercise with zero setup friction.
