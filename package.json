@@ -4,6 +4,7 @@
   "description": "Dev-only tooling for maintaining this course (self-test harness). End users never need this - open index.html directly, no install required.",
   "scripts": {
     "test": "for f in tests/*.mjs; do node \"$f\" || exit 1; done",
+    "e2e": "playwright test",
     "dev": "python3 -m http.server 8000 --directory . --bind 127.0.0.1",
     "build": "node scripts/build.mjs",
     "preview": "npm run build && python3 -m http.server 4173 --directory dist --bind 127.0.0.1",
@@ -13,6 +14,7 @@
     "ship": "bash scripts/release-cycle.sh"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "alasql": "^4.6.4"
   },
   "version": "0.17.0"

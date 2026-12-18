@@ -45,9 +45,10 @@ Technical and sandbox vocabulary used across the codebase (see [PRODUCT.md](PROD
 
 ## Testing & Invariants
 
-All automated verification runs in Node.js with no browser or remote service (`npm test` / `npm run release:check`; see [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md#test-locations--run-commands) for paths and commands):
+Node.js unit/guard checks (`npm test` / `npm run release:check`) run without a browser, and browser E2E smoke tests run via Playwright (`npm run e2e` against `dist/`; see [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md#test-locations--run-commands) for paths and commands):
 
-- **Lesson validation invariant (`tests/selftest.mjs`):** For every lesson in the tested tracks, `lesson.validate(lesson.solution, ...)` must pass without throwing, and `lesson.validate(lesson.template, ...)` must throw so unfilled `WRITE YOUR CODE HERE` templates never pass silently.
+- **Lesson validation invariant (`tests/selftest.mjs`):** For every lesson across all 17 tracks, `lesson.validate(lesson.solution, ...)` must pass without throwing, and `lesson.validate(lesson.template, ...)` must throw so unfilled `WRITE YOUR CODE HERE` templates never pass silently.
+- **Browser E2E smoke (`tests/web-testing/`):** Verifies live DOM flow in headless Chromium across `index.html`, track sandbox validation (template fail then solution pass), and `exam/index.html` MCQ submission.
 - **Anti-gameable validator guards (`tests/test-normal-forms.mjs`, `tests/test-complexity-lessons.mjs`, `tests/test-case-sensitivity-guard.mjs`):** Targeted regression suites assert that plausible-looking wrong or shortcut answers are rejected by track validators.
 - **Editor & exam integration (`tests/test-editor-*.mjs`, `tests/test-exam-editor-wiring.mjs`, `tests/test-mcq-exam.mjs`):** Verifies script load order, highlight overlay sync after programmatic textarea mutations, auto-close pairs, autocomplete, and structural integrity of the 4 MCQ question banks.
 - **Legacy migration & release parity (`tests/test-security-legacy-migration.mjs`, `scripts/check-version.mjs`, `tests/release-version.test.mjs`, `tests/ship-main-guard.test.mjs`):** Guards one-time `localStorage` starter-code resets and ensures `package.json`, `version.json`, `index.html`, and `CHANGELOG.md` stay synchronized before release.
