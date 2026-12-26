@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QA Automation Coding Course — Playwright, Robot Framework & k6</title>
+  <meta name="description" content="หลักสูตรเรียนรู้และทดสอบการเขียนโค้ดสำหรับ QA (Playwright TypeScript, Robot Framework และ k6 Performance Testing) ผ่านห้องจำลอง Code Sandbox ในเบราว์เซอร์">
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #080b11;
+      --bg-secondary: #111622;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --accent-blue: #3b82f6;
+      --accent-orange: #f97316;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-fuchsia: #d946ef;
+      --accent-violet: #8b5cf6;
+      --accent-gold: #eab308;
+      --accent-teal: #14b8a6;
+      --accent-slate: #64748b;
+      --accent-red: #ef4444;
+      --accent-indigo: #818cf8;
+      --accent-pink: #ec4899;
+      --accent-cyan: #06b6d4;
+      --accent-lime: #84cc16;
+      --accent-sky: #0ea5e9;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 20px;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.1) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(249, 115, 22, 0.1) 0px, transparent 50%);
+    }
+
+    .container {
+      max-width: 1280px;
+      width: 100%;
+      text-align: center;
+    }
+
+    header {
+      margin-bottom: 56px;
+    }
+
+    h1 {
+      font-size: 2.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #fff 30%, var(--text-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .exam-cta {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(249, 115, 22, 0.08));
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 18px;
+      padding: 24px 28px;
+      margin-bottom: 40px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .exam-cta:hover {
+      border-color: var(--accent-blue);
+      transform: translateY(-2px);
+    }
+    .exam-cta-icon { font-size: 2rem; flex-shrink: 0; }
+    .exam-cta-text { flex: 1; text-align: left; }
+    .exam-cta-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+    .exam-cta-desc { color: var(--text-secondary); font-size: 0.88rem; line-height: 1.5; }
+    .exam-cta-arrow { font-size: 1.5rem; color: var(--accent-blue); flex-shrink: 0; }
+
+    .learning-path {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 24px 28px;
+      margin-bottom: 40px;
+    }
+    .learning-path-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+    .learning-path-desc { color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 18px; }
+    .learning-path-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      counter-reset: step;
+    }
+    .learning-path-steps li {
+      counter-increment: step;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .learning-path-steps li::before {
+      content: counter(step);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .learning-path-steps li:not(:last-child)::after {
+      content: '→';
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      margin-left: 4px;
+    }
+    .learning-path-steps a {
+      color: inherit;
+      text-decoration: none;
+      font-size: 0.85rem;
+      border-bottom: 1px dashed var(--border-color);
+    }
+    .learning-path-steps a:hover { border-bottom-color: var(--accent-blue); }
+
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      margin-bottom: 48px;
+    }
+
+    .course-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 40px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .course-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: transparent;
+      transition: background 0.3s ease;
+    }
+
+    .course-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .card-playwright:hover::before {
+      background: var(--accent-blue);
+    }
+
+    .card-robot:hover::before {
+      background: var(--accent-orange);
+    }
+
+    .card-api:hover::before {
+      background: var(--accent-violet);
+    }
+
+    .card-perf:hover::before {
+      background: var(--accent-gold);
+    }
+
+    .card-sql:hover::before {
+      background: var(--accent-teal);
+    }
+
+    .card-cli:hover::before {
+      background: var(--accent-slate);
+    }
+
+    .card-moderncli:hover::before {
+      background: var(--accent-orange);
+    }
+
+    .card-security:hover::before {
+      background: var(--accent-red);
+    }
+
+    .card-visual:hover::before {
+      background: var(--accent-pink);
+    }
+
+    .card-cicd:hover::before {
+      background: var(--accent-cyan);
+    }
+
+    .card-framework:hover::before {
+      background: var(--accent-lime);
+    }
+
+    .card-dsa:hover::before {
+      background: var(--accent-amber);
+    }
+
+    .card-tb:hover::before {
+      background: var(--accent-sky);
+    }
+
+    .card-oop:hover::before {
+      background: var(--accent-emerald);
+    }
+
+    .card-pp:hover::before {
+      background: var(--accent-fuchsia);
+    }
+
+    .course-icon {
+      font-size: 3rem;
+      margin-bottom: 24px;
+      display: inline-block;
+    }
+
+    .course-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .level-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      margin-bottom: 12px;
+    }
+    .level-beginner { background-color: rgba(16, 185, 129, 0.15); color: var(--accent-emerald); }
+    .level-intermediate { background-color: rgba(234, 179, 8, 0.15); color: var(--accent-gold); }
+    .level-advanced { background-color: rgba(239, 68, 68, 0.15); color: var(--accent-red); }
+
+    .course-desc {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 28px;
+      flex: 1;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+
+    .tag {
+      font-size: 0.725rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background-color: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+      transition: all 0.2s ease;
+      display: block;
+    }
+
+    .btn-playwright {
+      background-color: var(--accent-blue);
+      color: white;
+    }
+
+    .btn-playwright:hover {
+      background-color: #2563eb;
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-robot {
+      background-color: var(--accent-orange);
+      color: white;
+    }
+
+    .btn-robot:hover {
+      background-color: #ea580c;
+      box-shadow: 0 0 16px rgba(249, 115, 22, 0.4);
+    }
+
+    .btn-api {
+      background-color: var(--accent-violet);
+      color: white;
+    }
+
+    .btn-api:hover {
+      background-color: #7c3aed;
+      box-shadow: 0 0 16px rgba(139, 92, 246, 0.4);
+    }
+
+    .btn-perf {
+      background-color: var(--accent-gold);
+      color: #1a1400;
+    }
+
+    .btn-perf:hover {
+      background-color: #ca8a04;
+      box-shadow: 0 0 16px rgba(234, 179, 8, 0.4);
+    }
+
+    .btn-sql {
+      background-color: var(--accent-teal);
+      color: white;
+    }
+
+    .btn-sql:hover {
+      background-color: #0d9488;
+      box-shadow: 0 0 16px rgba(20, 184, 166, 0.4);
+    }
+
+    .btn-cli {
+      background-color: var(--accent-slate);
+      color: white;
+    }
+
+    .btn-cli:hover {
+      background-color: #475569;
+      box-shadow: 0 0 16px rgba(100, 116, 139, 0.4);
+    }
+
+    .btn-moderncli {
+      background-color: var(--accent-orange);
+      color: white;
+    }
+
+    .btn-moderncli:hover {
+      background-color: #ea580c;
+      box-shadow: 0 0 16px rgba(249, 115, 22, 0.4);
+    }
+
+    .btn-security {
+      background-color: var(--accent-red);
+      color: white;
+    }
+
+    .btn-security:hover {
+      background-color: #dc2626;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-visual {
+      background-color: var(--accent-pink);
+      color: white;
+    }
+
+    .btn-visual:hover {
+      background-color: #db2777;
+      box-shadow: 0 0 16px rgba(236, 72, 153, 0.4);
+    }
+
+    .btn-cicd {
+      background-color: var(--accent-cyan);
+      color: white;
+    }
+
+    .btn-cicd:hover {
+      background-color: #0891b2;
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.4);
+    }
+
+    .btn-framework {
+      background-color: var(--accent-lime);
+      color: #1a2e05;
+    }
+
+    .btn-framework:hover {
+      background-color: #65a30d;
+      box-shadow: 0 0 16px rgba(132, 204, 22, 0.4);
+    }
+
+    .btn-dsa {
+      background-color: var(--accent-amber);
+      color: #451a03;
+    }
+
+    .btn-dsa:hover {
+      background-color: #d97706;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.4);
+    }
+
+    .btn-tb {
+      background-color: var(--accent-sky);
+      color: #0c4a6e;
+    }
+
+    .btn-tb:hover {
+      background-color: #0284c7;
+      box-shadow: 0 0 16px rgba(14, 165, 233, 0.4);
+    }
+
+    .btn-oop {
+      background-color: var(--accent-emerald);
+      color: white;
+    }
+
+    .btn-oop:hover {
+      background-color: #059669;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-pp {
+      background-color: var(--accent-fuchsia);
+      color: white;
+    }
+
+    .btn-pp:hover {
+      background-color: #c026d3;
+      box-shadow: 0 0 16px rgba(217, 70, 239, 0.4);
+    }
+
+    footer {
+      font-size: 0.8rem;
+      color: #4b5563;
+      margin-top: 24px;
+    }
+
+    footer #footer-version a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    footer #footer-version a:hover {
+      color: #9ca3af;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 1000px) {
+      .courses-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .courses-grid {
+        grid-template-columns: 1fr;
+      }
+      h1 {
+        font-size: 2rem;
+      }
+      body {
+        padding: 24px 16px;
+      }
+      .course-card {
+        padding: 24px;
+      }
+      .exam-cta {
+        flex-wrap: wrap;
+        padding: 20px;
+        gap: 12px;
+      }
+      .exam-cta-text {
+        min-width: 0;
+      }
+      .exam-cta-arrow {
+        display: none;
+      }
+    }
+
+    /* Progress panel */
+    .progress-panel {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-bottom: 40px;
+      text-align: left;
+    }
+
+    .progress-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .progress-panel-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .progress-panel-xp {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+    }
+
+    .overall-progress-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 9999px;
+      background-color: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .overall-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-emerald));
+      transition: width 0.4s ease;
+    }
+
+    .progress-panel-footer {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .progress-panel-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-mini {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-mini:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+
+    .github-star-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding: 8px 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      border-radius: 9999px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .github-star-btn:hover {
+      background: rgba(234, 179, 8, 0.15);
+      border-color: rgba(234, 179, 8, 0.4);
+      color: #fde68a;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(234, 179, 8, 0.2);
+    }
+
+    .badge-chip {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      background-color: rgba(234, 179, 8, 0.12);
+      border: 1px solid rgba(234, 179, 8, 0.3);
+      color: #fde68a;
+    }
+
+    .badge-chip-empty {
+      background-color: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    /* Per-card mini progress */
+    .track-progress {
+      margin-bottom: 20px;
+    }
+
+    .track-progress-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .track-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 9999px;
+      background-color: currentColor;
+      transition: width 0.4s ease;
+    }
+
+    .card-api .track-progress-fill { background-color: var(--accent-violet); }
+    .card-playwright .track-progress-fill { background-color: var(--accent-blue); }
+    .card-robot .track-progress-fill { background-color: var(--accent-orange); }
+    .card-perf .track-progress-fill { background-color: var(--accent-gold); }
+    .card-sql .track-progress-fill { background-color: var(--accent-teal); }
+    .card-cli .track-progress-fill { background-color: var(--accent-slate); }
+    .card-moderncli .track-progress-fill { background-color: var(--accent-orange); }
+    .card-security .track-progress-fill { background-color: var(--accent-red); }
+    .card-visual .track-progress-fill { background-color: var(--accent-pink); }
+    .card-cicd .track-progress-fill { background-color: var(--accent-cyan); }
+    .card-framework .track-progress-fill { background-color: var(--accent-lime); }
+    .card-dsa .track-progress-fill { background-color: var(--accent-amber); }
+    .card-tb .track-progress-fill { background-color: var(--accent-sky); }
+    .card-oop .track-progress-fill { background-color: var(--accent-emerald); }
+    .card-pp .track-progress-fill { background-color: var(--accent-fuchsia); }
+
+    .track-progress-text {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    /* Completion banner */
+    .completion-banner {
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.1), rgba(16, 185, 129, 0.1));
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      border-radius: 20px;
+      padding: 40px;
+      margin-bottom: 40px;
+      text-align: left;
+    }
+
+    .completion-banner-icon {
+      font-size: 3rem;
+      margin-bottom: 12px;
+    }
+
+    .completion-banner h2 {
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+    }
+
+    .completion-banner p {
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .completion-banner ul {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 640px) {
+      .completion-banner ul {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .completion-banner.banner-animate {
+      animation: banner-pop 0.5s ease;
+    }
+
+    /* Update-available banner */
+    .update-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background-color: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin-bottom: 24px;
+      text-align: left;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      animation: banner-pop 0.4s ease;
+    }
+
+    .update-banner a {
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    .update-banner-close {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px 8px;
+      flex-shrink: 0;
+    }
+
+    .update-banner-close:hover {
+      color: var(--text-primary);
+    }
+
+    @media (max-width: 640px) {
+      .update-banner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @keyframes banner-pop {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Badge unlock toast */
+    .badge-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background-color: rgba(234, 179, 8, 0.15);
+      border: 1px solid rgba(234, 179, 8, 0.4);
+      color: #fde68a;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 12px 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      z-index: 9999;
+      animation: badge-toast-in 0.3s ease;
+    }
+
+    .badge-toast-out {
+      animation: badge-toast-fade 0.4s ease forwards;
+    }
+
+    @keyframes badge-toast-in {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes badge-toast-fade {
+      to { opacity: 0; transform: translateY(-10px); }
+    }
+
+    /* Confetti burst on course completion */
+    .confetti-piece {
+      position: fixed;
+      top: -10px;
+      width: 8px;
+      height: 14px;
+      z-index: 9998;
+      animation: confetti-fall linear forwards;
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    @keyframes confetti-fall {
+      to { transform: translateY(100vh) rotate(360deg); opacity: 0.6; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>QA Automation Coding Course</h1>
+      <p class="subtitle">
+        หลักสูตรเรียนรู้และทดสอบการเขียนโค้ดระบบจำลอง Automation แบบโต้ตอบด้วย Code Sandbox และรันชุดทดสอบเสมือนจริงในเบราว์เซอร์
+      </p>
+      <a href="https://github.com/Vit129/QA-Automation-Coding-Course" target="_blank" rel="noopener noreferrer" class="github-star-btn">
+        ⭐ Star on GitHub
+      </a>
+    </header>
+
+    <div id="update-banner-slot"></div>
+
+    <div class="progress-panel" id="progress-panel">
+      <div class="progress-panel-header">
+        <span class="progress-panel-title">📊 ความคืบหน้าของคุณ</span>
+        <span class="progress-panel-xp" id="overall-xp">0 XP</span>
+      </div>
+      <div class="overall-progress-bar">
+        <div class="overall-progress-fill" id="overall-fill"></div>
+      </div>
+      <div class="progress-panel-footer" id="overall-text">0 / 0 บทเรียน (0%)</div>
+      <div class="badges-row" id="badges-row"></div>
+      <div class="progress-panel-actions">
+        <button class="btn-mini" onclick="exportProgress()">📤 Export Progress</button>
+        <button class="btn-mini" onclick="document.getElementById('import-file-input').click()">📥 Import Progress</button>
+        <input type="file" id="import-file-input" accept="application/json" style="display:none" onchange="importProgress(event)">
+      </div>
+    </div>
+
+    <div class="completion-banner" id="completion-banner" style="display:none;">
+      <div class="completion-banner-icon">🏆</div>
+      <h2>เรียนจบครบทุกบทแล้ว!</h2>
+      <p id="completion-intro">คุณผ่านบทเรียนทั้งหมดครบทั้ง 13 สาย QA Automation:</p>
+      <ul>
+        <li>✅ Playwright API Testing — ทดสอบ Backend API ด้วย Request Context, Auth, Schema Validation</li>
+        <li>✅ Playwright UI Testing — POM, API Mocking, TypeScript</li>
+        <li>✅ Robot Framework Native UI Testing — Keyword-driven + macOS Native Automation</li>
+        <li>✅ Performance Testing (k6) — Virtual Users, Thresholds, Stages</li>
+        <li>✅ Database Design & SQL — Schema Design, JOIN, Data Integrity, NULL Handling</li>
+        <li>✅ Git, Vim & Unix Cheat Sheet — เครื่องมือที่ใช้ทุกวัน</li>
+        <li>✅ Security Testing — Auth Bypass, Injection Awareness, XSS Prevention</li>
+        <li>✅ Visual Regression Testing — Screenshot Diff, Masking, Responsive</li>
+        <li>✅ CI/CD Pipeline — GitHub Actions, Matrix Strategy, Caching</li>
+        <li>✅ Test Automation Framework Design — Fixtures, DRY, Reporting</li>
+        <li>✅ OOP Fundamentals for QA — 4 Pillars, SOLID, Design Patterns</li>
+        <li>✅ Programming Paradigms for QA — Functional Programming, Concurrency</li>
+        <li>✅ Data Structures & Algorithms for QA — Big-O, Search/Sort, Complexity Analysis</li>
+      </ul>
+    </div>
+
+    <!-- FINAL PROJECT CAPSTONE BANNER -->
+    <a href="Final-Project/index.html" class="exam-cta" style="background: linear-gradient(135deg, rgba(244, 63, 94, 0.15), rgba(59, 130, 246, 0.15)); border-color: rgba(244, 63, 94, 0.4);">
+      <div class="exam-cta-icon">🇯🇵✈️</div>
+      <div class="exam-cta-text">
+        <div class="exam-cta-title" style="color: #fff;">🎯 Final Project: Japan Concert Trip (All-in-One Capstone)</div>
+        <div class="exam-cta-desc">บูรณาการทริปดูคอนเสิร์ตโตเกียว (14-18 ต.ค.) — ออกแบบ DB, API, Passport & Visa Validation, Web UI, Mobile App และ CI/CD Pipeline ด้วยตัวเองครบจบในโปรเจกต์เดียว!</div>
+      </div>
+      <div class="exam-cta-arrow">→</div>
+    </a>
+
+    <!-- MIXED MOCK EXAM CTA -->
+    <a href="./exam/index.html" class="exam-cta">
+      <div class="exam-cta-icon">🎯</div>
+      <div class="exam-cta-text">
+        <div class="exam-cta-title">Mixed Mock Exam — จับเวลา แยกเลือกหมวดเนื้อหาได้</div>
+        <div class="exam-cta-desc" id="exam-cta-desc">สุ่มโจทย์ผสมจากทั้ง 12 สาย (307 บทเรียน) เลือกได้ว่าจะรวมสายไหนบ้าง กำหนดจำนวนข้อ/เวลาเอง ตรวจจริงผ่าน validate() เดียวกับที่ใช้ในบทเรียน</div>
+      </div>
+      <div class="exam-cta-arrow">→</div>
+    </a>
+
+    <div class="learning-path">
+      <div class="learning-path-title">🗺️ แนะนำลำดับการเรียน</div>
+      <div class="learning-path-desc">ไม่จำเป็นต้องเรียนตามลำดับนี้เป๊ะๆ แต่ถ้าเพิ่งเริ่มสาย QA Automation แนะนำให้เริ่มจาก 🟢 เริ่มต้น ก่อน แล้วค่อยไล่ไป 🟡 ปานกลาง และ 🔴 ขั้นสูง</div>
+      <ol class="learning-path-steps">
+        <li><a href="#card-cli">🟢 Git/Vim/Unix</a></li>
+        <li><a href="#card-sql">🟢 SQL</a></li>
+        <li><a href="#card-api">🟢 API Testing</a></li>
+        <li><a href="#card-playwright">🟡 Playwright UI & Visual</a></li>
+        <li><a href="#card-robot">🟡 Robot Framework</a></li>
+        <li><a href="#card-security">🟡 Security</a></li>
+        <li><a href="#card-perf">🟡 Performance</a></li>
+        <li><a href="#card-cicd">🔴 CI/CD</a></li>
+        <li><a href="#card-oop">🔴 OOP & Framework Architecture</a></li>
+        <li><a href="#card-dsa">🔴 DS&A (Elective)</a></li>
+        <li><a href="#card-tb">🔴 Tech Builder (Agentic & Concurrency)</a></li>
+      </ol>
+    </div>
+
+    <div class="courses-grid">
+      <!-- API Testing Course Card -->
+      <div class="course-card card-api" id="card-api">
+        <span class="course-icon">🔌</span>
+        <h2 class="course-title">Playwright API Testing</h2>
+        <span class="level-badge level-beginner">🟢 เริ่มต้น</span>
+        <p class="course-desc">
+          เรียนรู้การทดสอบ Backend API โดยตรงด้วย Playwright Request Context ครอบคลุม Status Code, Negative Testing, Auth Headers, Schema Validation และ Rate-Limit Testing โดยอิงจาก Express API จริงในโปรเจค My-Investment-Port
+        </p>
+        <div class="tags">
+          <span class="tag">Request Context</span>
+          <span class="tag">Auth Headers</span>
+          <span class="tag">Schema Validation</span>
+          <span class="tag">15 Lessons</span>
+        </div>
+        <div class="track-progress" id="progress-api">
+          <div class="track-progress-bar"><div class="track-progress-fill"></div></div>
+          <span class="track-progress-text">0/15 บทเรียน (0%)</span>
+        </div>
+        <a href="./API-Testing/index.html" class="btn btn-api">เข้าสู่บทเรียน →</a>
+      </div>
+
+      <!-- Playwright UI & Visual Testing Course Card -->
+      <div class="course-card card-playwright" id="card-playwright">
+        <img src="./assets/playwright-logo.svg" alt="Playwright Logo" style="width: 48px; height: 48px; margin-bottom: 24px;">
+        <h2 class="course-title">Playwright UI & Visual Testing</h2>
+        <span class="level-badge level-intermediate">🟡 ปานกลาง</span>
+        <p class="course-desc">
+          เรียนรู้การเขียนโค้ดทดสอบ UI แบบครบวงจร: POM, API Mocking, จัดการ Flaky Tests, Reactive States และเจาะลึก Visual Regression Testing (toHaveScreenshot, Masking, Thresholds, Snapshot Diff) รวม 33 บทเรียน
+        </p>
+        <div class="tags">
+          <span class="tag">TypeScript</span>
+          <span class="tag">POM</span>
+          <span class="tag">Visual Regression</span>
+          <span class="tag">33 Lessons</span>
+        </div>
+        <div class="track-progress" id="progress-playwright">
+          <div class="track-progress-bar"><div class="track-progress-fill"></div></div>
+          <span class="track-progress-text">0/33 บทเรียน (0%)</span>
+        </div>
+        <a href="./Playwright/index.html" class="btn btn-playwright">เข้าสู่บทเรียน →</a>
+      </div>
+
+      <!-- Robot Framework Native UI Testing Course Card -->
+      <div class="course-card card-robot" id="card-robot">
+        <img src="./assets/robotframework-logo.svg" alt="Robot Framework Logo" style="width: 48px; height: 48px; margin-bottom: 24px;">
+        <h2 class="course-title">Robot Framework Native UI Testing</h2>
+        <span class="level-badge level-intermediate">🟡 ปานกลาง</span>
+        <p class="course-desc">
+          ฝึกฝนการเขียน Keyword-driven Testing ด้วย Robot Framework ครอบคลุมการประกาศ Settings, Variables, Custom Keywords, macOS Native UI Automation ผ่านแอป Kouen จริง (ไม่ใช้ Appium) และ OS Processes<br/><br/>
+          <strong>หมายเหตุ:</strong> โครงสร้าง RF และหลักคิด (locator ที่เสถียร, test isolation, retry ให้ถูกจุด) ที่ได้จากบทเรียนนี้ต่อยอดไปสาย <strong>Appium Mobile Native</strong> และ <strong>Appium Flutter</strong> ได้จริง แต่ต้องไป apply เรียนรู้ library/locator เฉพาะแพลตฟอร์มเพิ่มเติมทุกครั้งที่ข้ามสาย — เหมือนคนเขียน Selenium เป็นแล้วต้อง apply เพิ่มตอนย้ายไปเขียน Appium Flutter เช่นกัน
+        </p>
+        <div class="tags">
+          <span class="tag">Keyword-driven</span>
+          <span class="tag">AppleScript/CLI</span>
+          <span class="tag">Operating System</span>
+          <span class="tag">18 Lessons</span>
+        </div>
+        <div class="track-progress" id="progress-robot">
+          <div class="track-progress-bar"><div class="track-progress-fill"></div></div>
+          <span class="track-progress-text">0/18 บทเรียน (0%)</span>
+        </div>
+        <a href="./Robot-Framework/index.html" class="btn btn-robot">เข้าสู่บทเรียน →</a>
+      </div>
+
+      <!-- Performance Testing (k6) Course Card -->
+      <div class="course-card card-perf" id="card-perf">
+        <span class="course-icon">⚡</span>
+        <h2 class="course-title">Performance Testing (k6)</h2>
+        <span class="level-badge level-intermediate">🟡 ปานกลาง</span>
+        <p class="course-desc">
+          เรียนรู้การเขียน Load Test ด้วย k6 ครอบคลุม Virtual Users, Thresholds, Stages (Ramping), sleep() Think Time, Custom Metrics, group(), Scenarios/Executors และ setup()/teardown() โดยยิงจริงเข้า Express API ของ My-Investment-Port — รวมบทที่สอนให้ออกแบบ check() ให้รู้จัก Rate Limiter จริงของ server แทนที่จะเข้าใจผิดว่า 429 คือบั๊ก
+        </p>
+        <div class="tags">
+          <span class="tag">Virtual Users</span>
+          <span class="tag">Thresholds</span>
+          <span class="tag">Scenarios</span>
+          <span class="tag">12 Lessons</span>
+        </div>
+        <div class="track-progress" id="progress-perf">
+          <div class="track-progress-bar"><div class="track-progress-fill"></div></div>
+          <span class="track-progress-text">0/12 บทเรียน (0%)</span>
+        </div>
+        <a href="./Performance-Testing/index.html" class="btn btn-perf">เข้าสู่บทเรียน →</a>
+      </div>
+
+      <!-- Database Design & SQL Course Card -->
+      <div class="course-card card-sql" id="card-sql">
+        <span class="course-icon">🗄️</span>
+        <h2 class="course-title">Database Design & SQL</h2>
+        <span class="level-badge level-beginner">🟢 เริ่มต้น</span>
+        <p class="course-desc">
+          เรียนรู้ SQL และการออกแบบฐานข้อมูลที่ QA ใช้ทุกวันแต่ลืมได้ง่าย ครอบคลุม SELECT/WHERE, PRIMARY KEY, FOREIGN KEY, Normalization, JOIN (INNER/LEFT), Data Type/BOOLEAN, GROUP BY, Data Integrity Check และ NULL Handling — รันคำสั่ง SQL จริงในเบราว์เซอร์ด้วย AlaSQL บนสคีมาที่จำลองจากข้อมูล Holdings จริงของ My-Investment-Port
+        </p>
+        <div class="tags">
+          <span class="tag">FOREIGN KEY</span>
+          <span class="tag">Normalization</span>
+          <span class="tag">JOIN</span>
+          <span class="tag">18 Lessons</span>
+        </div>
+        <div class="track-progress" id="progress-sql">
+          <div class="track-progress-bar"><div class="track-progress-fill"></div></div>
+          <span class="track-progress-text">0/18 บทเรียน (0%)</span>
+        </div>
+        <a href="./DB-Design-SQL/index.html" class="btn btn-sql">เข้าสู่บทเรียน →</a>
+      </div>
+
+      <!-- Git, Vim & Unix Cheat Sheet Course Card -->
+      <div class="course-card card-cli" id="card-cli">
+        <span class="course-icon">⌨️</span>
+        <h2 class="course-title">Git, Vim & Unix Cheat Sheet</h2>
+        <span class="level-badge level-beginner">🟢 เริ่มต้น</span>
+        <p class="course-desc">
+          คำสั่ง Git, Vim และ Unix ที่ QA ใช้บ่อยแต่ลืมง่าย — git stash แบบมีป้ายกำกับ, เปิดใช้ custom git hooks, เอาตัวรอดใน Vim ตอนหลุดเข้า editor, และ safe script header (set -euo pipefail) ที่ใช้จริงในทุกสคริปต์ของ Kouen
+        </p>
+        <div class="tags">
+          <span class="tag">Git</span>
+          <span class="tag">Vim</span>
+          <span class="tag">Unix Shell</span>
+          <span class="tag">66 Lessons</span>
+        </div>
+        <div class="track-progress" id="progress-cli">
+          <div class="track-progress-bar"><div class="track-progress-fill"></div></div>
+          <span class="track-progress-text">0/66 บทเรียน (0%)</span>
+        </div>
+        <a href="./CLI-Essentials/index.html" class="btn btn-cli">เข้าสู่บทเรียน →</a>
+      </div>
+
+      <!-- Modern CLI Tools Course Card -->
+      <div class="course-card card-moderncli" id="card-moderncli">
+        <span class="course-icon">⚡</span>
+        <h2 class="course-title">Modern CLI Tools for Dev & QA</h2>
+        <span class="level-badge level-beginner">🟢 เริ่มต้น</span>
+        <p class="course-desc">
+          เครื่องมือ Command Line ยุคใหม่ที่ช่วยให้ทำงานเร็วขึ้น 10 เท่า — zoxide (z) นำทางด้วย Frecency, fd ค้นหาไฟล์แทน find, ripgrep (rg) ค้นหาโค้ดทั้งโปรเจกต์, bat ดูไฟล์พร้อมสี, eza แสดงไฟล์พร้อม Git status, fzf Fuzzy Finder และ jq สกัด JSON สำหรับงานเทส
+        </p>
+        <div class="tags">
+          <span class="tag">zoxide</span>
+          <span class="tag">fd</span>
+          <span class="tag">ripgrep</span>
+          <span class="tag">bat</span>
+          <span class="tag">eza</span>
+          <span class="tag">fzf</span>
+          <span class="tag">jq</span>
+          <span class="tag">18 Lessons</span>
+        </div>
+        <div class="track-progress" id="progress-moderncli">
+          <div class="track-progress-bar"><div class="track-progress-fill"></div></div>
+          <span class="track-progress-text">0/18 บทเรียน (0%)</span>
+        </div>
+        <a href="./Modern-CLI-Tools/index.html" class="btn btn-moderncli">เข้าสู่บทเรียน →</a>
+      </div>
+
+      <!-- Security Testing Course Card -->
+      <div class="course-card card-security" id="card-security">
+        <span class="course-icon">🔒</span>
+        <h2 class="course-title">AppSec & Cyber Defense</h2>
+        <span class="level-badge level-advanced">🔴 ขั้นสูง</span>
+        <p class="course-desc">
+          หลักสูตรปฏิบัติการความมั่นคงปลอดภัยไซเบอร์และ AppSec สำหรับ Dev/QA: เสริมพื้นฐานสอบใบเซอร์ CompTIA Security+ (SY0-701) / SSCP และเจาะลึกโค้ดป้องกัน OWASP Top 10 (SQLi, XSS, IDOR, SSRF, JWT), WAF, SAST, Incident Response, GRC/Risk, Network/IAM, Log Investigation และ AI for SecOps รวม 52 บทเรียน (รวม 10 บทเรียน QA Security แบบ non-coding สำหรับ Manual QA ที่ไม่ต้องเขียนโค้ด)
+        </p>
+        <div class="tags">
+          <span class="tag">Security+</span>
+          <span class="tag">OWASP Top 10</span>
+          <span class="tag">Cryptography</span>
+          <span class="tag">AppSec</span>
+          <span class="tag">52 Lessons</span>
+        </div>
+        <div class="track-progress" id="progress-security">
+          <div class="track-progress-bar"><div class="track-progress-fill"></div></div>
+          <span class="track-progress-text">0/52 บทเรียน (0%)</span>
+        </div>
+        <a href="./Security-Testing/index.html" class="btn btn-security">เข้าสู่บทเรียน →</a>
+      </div>
+
+
+      <!-- CI/CD Pipeline Course Card -->
+      <div class="course-card card-cicd" id="card-cicd">
+        <span class="course-icon">⚙️</span>
+        <h2 class="course-title">CI/CD Pipeline</h2>
+        <span class="level-badge level-advanced">🔴 ขั้นสูง</span>
+        <p class="course-desc">
+          เขียน GitHub Actions YAML ให้ test รันอัตโนมัติทุกครั้งที่ push — Trigger Config, Concurrency/Cancel-in-progress, Dependency Caching, Matrix Strategy, Advisory Job (continue-on-error) และ Artifact Upload (เอาหลักฐาน test fail ออกมาดู) อิงจาก .github/workflows/ci.yml จริงของ kouen-terminal
+        </p>
+        <div class="tags">
+          <span class="tag">GitHub Actions</span>
+          <span class="tag">Matrix</span>
+          <span class="tag">Caching</span>
+          <span class="tag">13 Lessons</span>
+        </div>
+        <div class="track-progress" id="progress-cicd">
+          <div class="track-progress-bar"><div class="track-progress-fill"></div></div>
+          <span class="track-progress-text">0/13 บทเรียน (0%)</span>
+        </div>
+        <a href="./CI-CD-Pipeline/index.html" class="btn btn-cicd">เข้าสู่บทเรียน →</a>
+      </div>
+
+      <!-- OOP & Framework Architecture for QA Course Card -->
+      <div class="course-card card-oop" id="card-oop">
+        <span class="course-icon">🧬</span>
+        <h2 class="course-title">OOP & Framework Architecture for QA</h2>
+        <span class="level-badge level-advanced">🔴 ขั้นสูง</span>
+        <p class="course-desc">
+          เข้าใจ 4 เสาหลักของ OOP (Encapsulation, Inheritance, Polymorphism, Abstraction), SOLID Principles ครบ 5 ข้อ, Design Patterns (Factory, Singleton, Builder, Strategy, Decorator) และนำไปต่อยอดสร้าง Production Test Automation Framework (Custom Fixtures, POM, Test Data Management, Reporting, Worker Isolation) รวม 38 บทเรียน
+        </p>
+        <div class="tags">
+          <span class="tag">SOLID</span>
+          <span class="tag">Design Patterns</span>
+          <span class="tag">Framework Architecture</span>
+          <span class="tag">38 Lessons</span>
+        </div>
+        <div class="track-progress" id="progress-oop">
+          <div class="track-progress-bar"><div class="track-progress-fill"></div></div>
+          <span class="track-progress-text">0/38 บทเรียน (0%)</span>
+        </div>
+        <a href="./OOP-Fundamentals/index.html" class="btn btn-oop">เข้าสู่บทเรียน →</a>
+      </div>
+
+      <!-- Data Structures & Algorithms for QA Course Card -->
+      <div class="course-card card-dsa" id="card-dsa">
+        <span class="course-icon">🧩</span>
+        <h2 class="course-title">Data Structures & Algorithms for QA</h2>
+        <span class="level-badge level-advanced">🔴 ขั้นสูง (Elective)</span>
+        <p class="course-desc">
+          เริ่มจากมุมมองงาน QA (ทำไม test suite ถึงช้าลงเมื่อข้อมูลโต) แล้วขยายไปเรียน Big-O, Hash Table, Stack, Queue, Sorting (Merge Sort), Binary Search, Recursion, Tree, Graph (DFS/BFS), Heap และ Dynamic Programming แบบ CS พื้นฐานเต็มรูปแบบ
+        </p>
+        <div class="tags">
+          <span class="tag">Big-O</span>
+          <span class="tag">Hash Table</span>
+          <span class="tag">Graph</span>
+          <span class="tag">22 Lessons</span>
+        </div>
+        <div class="track-progress" id="progress-dsa">
+          <div class="track-progress-bar"><div class="track-progress-fill"></div></div>
+          <span class="track-progress-text">0/22 บทเรียน (0%)</span>
+        </div>
+        <a href="./Data-Structures-Algorithms/index.html" class="btn btn-dsa">เข้าสู่บทเรียน →</a>
+      </div>
+
+      <!-- Become a Tech Builder (Agentic & Concurrency Engineering) Course Card -->
+      <div class="course-card card-tb" id="card-tb">
+        <span class="course-icon">🏗️</span>
+        <h2 class="course-title">Become a Tech Builder (Agentic & Concurrency Engineering)</h2>
+        <span class="level-badge level-advanced">🔴 ขั้นสูง</span>
+        <p class="course-desc">
+          ยกระดับจาก QA Automation สู่ Full-Cycle Tech Builder ผ่าน 6 เสาหลัก: สถาปัตยกรรมระบบและการจำลองบริการ (Gateway Boundary, Service Virtualization, Idempotent APIs), แบ็กเอนด์ที่ทนทาน (OAuth Interceptor, Retry Queue, DB Migration), Full-Stack DX (AST Blast Radius, Sandbox Engine), Shift-Left Security (Multi-Role Auth, Permission Matrix), Functional Architecture (Pure Functions, Immutable Updates, Currying) และ Concurrency Engineering (Promise.all, Race Condition Mutex, Event Loop) — ทุกบทตรวจสอบด้วยการรันโค้ดจริง
+        </p>
+        <div class="tags">
+          <span class="tag">System Architecture</span>
+          <span class="tag">Concurrency</span>
+          <span class="tag">Functional</span>
+          <span class="tag">Shift-Left Security</span>
+          <span class="tag">28 Lessons</span>
+        </div>
+        <div class="track-progress" id="progress-tb">
+          <div class="track-progress-bar"><div class="track-progress-fill"></div></div>
+          <span class="track-progress-text">0/28 บทเรียน (0%)</span>
+        </div>
+        <a href="./Tech-Builder/index.html" class="btn btn-tb">เข้าสู่บทเรียน →</a>
+      </div>
+    </div>
+
+    <footer>
+      <p>© 2026 Supavit Choenthanomwong · Built with Claude Code <span id="footer-version"></span></p>
+    </footer>
+  </div>
+
+  <!-- Every track's course.js registers its LESSONS into window.QA_TRACKS[registryId] (see the
+       IIFE + registry line at the bottom of each course.js). Loaded here purely so this landing
+       page can read real lesson counts instead of hardcoding them — same pattern exam/index.html
+       already uses for its question pool. -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="./API-Testing/course.js"></script>
+  <script src="./Playwright/course.js"></script>
+  <script src="./Robot-Framework/course.js"></script>
+  <script src="./Performance-Testing/course.js"></script>
+  <script src="./DB-Design-SQL/course.js"></script>
+  <script src="./CLI-Essentials/course.js"></script>
+  <script src="./Modern-CLI-Tools/course.js"></script>
+  <script src="./Security-Testing/course.js"></script>
+  <script src="./CI-CD-Pipeline/course.js"></script>
+  <script src="./OOP-Fundamentals/course.js"></script>
+  <script src="./Data-Structures-Algorithms/course.js"></script>
+  <script src="./Tech-Builder/course.js"></script>
+
+  <script>
+    const TRACKS = [
+      { key: 'api', registryId: 'api-testing', prefix: 'api', label: 'Playwright API Testing' },
+      { key: 'playwright', registryId: 'playwright', prefix: 'pw', label: 'Playwright UI & Visual Testing' },
+      { key: 'robot', registryId: 'robot-framework', prefix: 'rf', label: 'Robot Framework Native UI Testing' },
+      { key: 'perf', registryId: 'performance-testing', prefix: 'perf', label: 'Performance Testing (k6)' },
+      { key: 'sql', registryId: 'db-design-sql', prefix: 'sql', label: 'Database Design & SQL' },
+      { key: 'cli', registryId: 'cli-essentials', prefix: 'cli', label: 'Git, Vim & Unix Cheat Sheet' },
+      { key: 'moderncli', registryId: 'modern-cli-tools', prefix: 'mcli', label: 'Modern CLI Tools for Developers & QA' },
+      { key: 'security', registryId: 'security-testing', prefix: 'sec', label: 'AppSec & Cyber Defense' },
+      { key: 'cicd', registryId: 'ci-cd-pipeline', prefix: 'cicd', label: 'CI/CD Pipeline' },
+      { key: 'oop', registryId: 'oop-fundamentals', prefix: 'oop', label: 'OOP & Framework Architecture for QA' },
+      { key: 'dsa', registryId: 'data-structures-algorithms', prefix: 'dsa', label: 'Data Structures & Algorithms for QA' },
+      { key: 'tb', registryId: 'tech-builder', prefix: 'tb', label: 'Become a Tech Builder (Agentic & Concurrency Engineering)' },
+    ].map(track => ({ ...track, total: (window.QA_TRACKS[track.registryId] || {}).lessons?.length || 0 }));
+    const XP_PER_LESSON = 10;
+
+    function countCompleted(prefix) {
+      const marker = prefix + '_course_completed_';
+      let count = 0;
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith(marker) && localStorage.getItem(key) === 'true') count++;
+      }
+      return count;
+    }
+
+    function renderProgress() {
+      let totalCompleted = 0;
+      let totalLessons = 0;
+      const badges = [];
+
+      TRACKS.forEach(track => {
+        const completed = countCompleted(track.prefix);
+        totalCompleted += completed;
+        totalLessons += track.total;
+
+        const panel = document.getElementById('progress-' + track.key);
+        if (panel) {
+          const pct = Math.round((completed / track.total) * 100);
+          panel.querySelector('.track-progress-fill').style.width = pct + '%';
+          panel.querySelector('.track-progress-text').textContent = `${completed}/${track.total} บทเรียน (${pct}%)`;
+        }
+
+        if (completed === track.total) {
+          badges.push(`✅ ${track.label}`);
+        }
+      });
+
+      if (totalCompleted >= 1) badges.unshift('🎯 First Step');
+      if (totalCompleted === totalLessons) badges.push('🏆 Course Master');
+
+      const introEl = document.getElementById('completion-intro');
+      if (introEl) introEl.textContent = `คุณผ่านบทเรียนทั้งหมดครบทั้ง ${TRACKS.length} สาย QA Automation:`;
+      const examDescEl = document.getElementById('exam-cta-desc');
+      if (examDescEl) examDescEl.textContent = `สุ่มโจทย์ผสมจากทั้ง ${TRACKS.length} สาย (${totalLessons} บทเรียน) เลือกได้ว่าจะรวมสายไหนบ้าง กำหนดจำนวนข้อ/เวลาเอง ตรวจจริงผ่าน validate() เดียวกับที่ใช้ในบทเรียน`;
+
+      const overallPct = Math.round((totalCompleted / totalLessons) * 100);
+      document.getElementById('overall-fill').style.width = overallPct + '%';
+      document.getElementById('overall-text').textContent = `${totalCompleted} / ${totalLessons} บทเรียน (${overallPct}%)`;
+      document.getElementById('overall-xp').textContent = `${totalCompleted * XP_PER_LESSON} XP`;
+
+      const badgesRow = document.getElementById('badges-row');
+      badgesRow.innerHTML = badges.length
+        ? badges.map(b => `<span class="badge-chip">${b}</span>`).join('')
+        : '<span class="badge-chip badge-chip-empty">เริ่มบทเรียนแรกเพื่อรับ badge แรกของคุณ</span>';
+
+      notifyNewBadges(badges);
+
+      const isComplete = totalCompleted === totalLessons && totalLessons > 0;
+      const alreadyCelebrated = localStorage.getItem('qa_course_completion_celebrated') === 'true';
+      const banner = document.getElementById('completion-banner');
+      banner.style.display = isComplete ? 'block' : 'none';
+      banner.classList.toggle('banner-animate', isComplete && !alreadyCelebrated);
+
+      if (isComplete && !alreadyCelebrated) {
+        fireConfetti();
+        showCourseCertificate(totalCompleted, totalLessons, badges);
+        localStorage.setItem('qa_course_completion_celebrated', 'true');
+      }
+    }
+
+    // Big "final boss" certificate shown once when every track hits 100%
+    // Downloads a DOM node as a PNG via html2canvas (loaded from CDN in <head>).
+    // A plain SVG-foreignObject→canvas rasterization taints the canvas in modern browsers
+    // (SecurityError on toBlob/toDataURL) — html2canvas avoids that by painting the DOM onto
+    // canvas itself with Canvas 2D primitives instead of rasterizing an SVG image.
+    function downloadElementAsImage(el, filename) {
+      html2canvas(el, { backgroundColor: null, scale: 2 }).then((canvas) => {
+        canvas.toBlob((blob) => {
+          const link = document.createElement('a');
+          link.download = filename;
+          link.href = URL.createObjectURL(blob);
+          link.click();
+        });
+      });
+    }
+
+    function showCourseCertificate(totalCompleted, totalLessons, badges) {
+      const overlay = document.createElement('div');
+      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px;';
+      overlay.innerHTML = `
+        <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+          <div id="course-cert-card" style="background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;border-radius:16px;padding:40px 48px;max-width:480px;text-align:center;border:4px double #eab308;box-shadow:0 30px 80px rgba(0,0,0,.5);font-family:'Inter',sans-serif;">
+            <div style="font-size:56px;">🎓</div>
+            <h2 style="margin:8px 0 4px;font-size:24px;">ใบประกาศจบคอร์ส</h2>
+            <p style="margin:0 0 20px;font-size:13px;opacity:.7;">QA Automation Coding Course · Certificate of Completion</p>
+            <p style="font-size:15px;margin:0 0 20px;line-height:1.6;">เรียนจบครบทั้ง ${TRACKS.length} แทร็ก<br/>${totalCompleted}/${totalLessons} บทเรียน (${totalCompleted * XP_PER_LESSON} XP)<br/>${new Date().toLocaleDateString('th-TH')}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">${badges.map(b => `<span style="background:rgba(255,255,255,.1);border:1px solid #eab308;border-radius:20px;padding:4px 12px;font-size:12px;">${b}</span>`).join('')}</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button id="course-cert-download" style="background:transparent;color:#eab308;border:2px solid #eab308;border-radius:6px;padding:11px 24px;font-weight:700;cursor:pointer;">📥 ดาวน์โหลด</button>
+            <button id="course-cert-close" style="background:#eab308;color:#1a1a2e;border:none;border-radius:6px;padding:12px 32px;font-weight:700;cursor:pointer;">🏆 รับใบประกาศ!</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      overlay.querySelector('#course-cert-close').onclick = () => overlay.remove();
+      overlay.querySelector('#course-cert-download').onclick = () => {
+        downloadElementAsImage(overlay.querySelector('#course-cert-card'), `certificate-QA-Automation-Course.png`);
+      };
+    }
+
+    // Toast any badge(s) earned since the last visit (de-duped via localStorage)
+    function notifyNewBadges(currentBadges) {
+      const seen = JSON.parse(localStorage.getItem('qa_course_seen_badges') || '[]');
+      const fresh = currentBadges.filter(b => !seen.includes(b));
+      if (fresh.length === 1) {
+        showBadgeToast(`ปลดล็อคแล้ว: ${fresh[0]}`);
+      } else if (fresh.length > 1) {
+        showBadgeToast(`ปลดล็อค ${fresh.length} badge ใหม่พร้อมกัน! 🎉`);
+      }
+      localStorage.setItem('qa_course_seen_badges', JSON.stringify(currentBadges));
+    }
+
+    function showBadgeToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'badge-toast';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.classList.add('badge-toast-out'), 2200);
+      setTimeout(() => toast.remove(), 2600);
+    }
+
+    function fireConfetti() {
+      const colors = ['#3b82f6', '#f97316', '#8b5cf6', '#eab308', '#14b8a6', '#10b981'];
+      for (let i = 0; i < 30; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = (Math.random() * 0.4) + 's';
+        piece.style.animationDuration = (2 + Math.random() * 1.5) + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 4000);
+      }
+    }
+
+    // Export all course progress (completion + saved code + badge state) as a JSON file
+    function exportProgress() {
+      const data = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        data[key] = localStorage.getItem(key);
+      }
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'qa-course-progress.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Write an exported progress object back into localStorage and refresh the dashboard
+    function applyProgressData(data) {
+      Object.entries(data).forEach(([key, value]) => localStorage.setItem(key, value));
+      renderProgress();
+    }
+
+    function importProgress(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        let data;
+        try {
+          data = JSON.parse(reader.result);
+        } catch (err) {
+          alert('ไฟล์ไม่ถูกต้อง: ' + err.message);
+          return;
+        }
+        if (confirm('นำเข้าความคืบหน้าจะเขียนทับของเดิมทั้งหมด ต้องการดำเนินการต่อหรือไม่?')) {
+          applyProgressData(data);
+          alert('นำเข้าความคืบหน้าสำเร็จ');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    renderProgress();
+
+    // Update-available check for people who cloned the repo (read-only, no push back)
+    // instead of using the always-fresh GitHub Pages URL. Bump this alongside version.json
+    // whenever new content ships.
+    const CURRENT_VERSION = 12;
+    const VERSION_CHECK_URL = 'https://raw.githubusercontent.com/Vit129/QA-Automation-Coding-Course/main/version.json';
+    const PAGES_URL = 'https://vit129.github.io/QA-Automation-Coding-Course/';
+    const DISMISS_KEY = 'qa_course_update_dismissed_version';
+
+    async function checkForUpdates() {
+      try {
+        const res = await fetch(VERSION_CHECK_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (typeof remote.version !== 'number' || remote.version <= CURRENT_VERSION) return;
+
+        const dismissed = Number(localStorage.getItem(DISMISS_KEY) || '0');
+        if (dismissed >= remote.version) return;
+
+        showUpdateBanner(remote);
+      } catch (e) {
+        // Offline, blocked, or rate-limited - this is a non-critical enhancement, fail silently.
+      }
+    }
+
+    function showUpdateBanner(remote) {
+      const slot = document.getElementById('update-banner-slot');
+      const banner = document.createElement('div');
+      banner.className = 'update-banner';
+      banner.innerHTML = `
+        <span>🔔 มีอัพเดตใหม่ (v${remote.version}, ${remote.updated}): ${remote.summary} —
+          รัน <code>git pull origin main</code> เพื่ออัพเดต หรือดูล่าสุดที่
+          <a href="${PAGES_URL}" target="_blank" rel="noopener">GitHub Pages</a> แทนการ clone</span>
+        <button class="update-banner-close" aria-label="ปิด">✕</button>
+      `;
+      banner.querySelector('.update-banner-close').onclick = () => {
+        localStorage.setItem(DISMISS_KEY, String(remote.version));
+        banner.remove();
+      };
+      slot.appendChild(banner);
+    }
+
+    checkForUpdates();
+
+    // Footer version tag - pulled from the latest GitHub Release at runtime, never
+    // hand-edited, so it can't go stale the way the old lesson-count tags did.
+    async function loadFooterVersion() {
+      try {
+        const res = await fetch('https://api.github.com/repos/Vit129/QA-Automation-Coding-Course/releases/latest', { cache: 'no-store' });
+        if (!res.ok) return;
+        const release = await res.json();
+        if (!release.tag_name) return;
+        const el = document.getElementById('footer-version');
+        if (el) el.innerHTML = `· <a href="${release.html_url}" target="_blank" rel="noopener">${release.tag_name}</a>`;
+      } catch (e) {
+        // Offline, blocked, or rate-limited - non-critical, fail silently.
+      }
+    }
+    loadFooterVersion();
+  </script>
+
+</body>
+</html>

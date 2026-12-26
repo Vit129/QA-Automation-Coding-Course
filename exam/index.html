@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mixed Mock Exam — QA Automation Coding Course</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #080b11;
+      --bg-secondary: #111622;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --accent-blue: #3b82f6;
+      --accent-orange: #f97316;
+      --accent-emerald: #10b981;
+      --accent-gold: #eab308;
+      --accent-red: #ef4444;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 32px 20px 80px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    a.back-link { color: var(--text-secondary); text-decoration: none; font-size: 0.9rem; display: inline-block; margin-bottom: 24px; }
+    a.back-link:hover { color: var(--text-primary); }
+    h1 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+    .subtitle { color: var(--text-secondary); margin-bottom: 32px; line-height: 1.6; }
+    .hidden { display: none !important; }
+    .panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+    .panel h2 { font-size: 1.15rem; margin-bottom: 16px; }
+    .track-checklist { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+    .track-check-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border-color); cursor: pointer; font-size: 0.92rem;
+    }
+    .track-check-item:hover { background: rgba(255,255,255,0.06); }
+    .track-check-count { margin-left: auto; color: var(--text-secondary); font-size: 0.8rem; }
+    .config-row { display: flex; gap: 20px; margin-bottom: 24px; flex-wrap: wrap; }
+    .config-field { display: flex; flex-direction: column; gap: 6px; }
+    .config-field label { font-size: 0.85rem; color: var(--text-secondary); }
+    .config-field input {
+      background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px;
+      color: var(--text-primary); padding: 8px 12px; width: 100px; font-size: 0.95rem;
+    }
+    .btn {
+      background: var(--accent-blue); color: white; border: none; border-radius: 10px;
+      padding: 12px 24px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-secondary { background: rgba(255,255,255,0.08); }
+    .btn-danger { background: var(--accent-red); }
+
+    .honesty-note {
+      background: rgba(234, 179, 8, 0.08); border: 1px solid rgba(234, 179, 8, 0.3);
+      border-radius: 12px; padding: 16px 20px; font-size: 0.88rem; line-height: 1.6;
+      color: var(--text-secondary); margin-bottom: 20px;
+    }
+    .honesty-note strong { color: var(--accent-gold); }
+
+    .exam-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; gap: 16px; flex-wrap: wrap;
+    }
+    #exam-timer {
+      font-family: 'SF Mono', Monaco, monospace; font-size: 1.4rem; font-weight: 700;
+      background: var(--bg-secondary); border: 1px solid var(--border-color);
+      padding: 6px 16px; border-radius: 10px;
+    }
+    .exam-timer-low { color: var(--accent-red); border-color: var(--accent-red); }
+    #exam-progress-label { color: var(--text-secondary); font-size: 0.9rem; }
+
+    #exam-question-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+    .exam-nav-dot {
+      width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border-color);
+      background: var(--bg-secondary); color: var(--text-secondary); cursor: pointer; font-size: 0.85rem;
+    }
+    .exam-nav-active { border-color: var(--accent-blue); color: var(--text-primary); }
+    .exam-nav-answered { background: rgba(16, 185, 129, 0.15); border-color: var(--accent-emerald); color: var(--accent-emerald); }
+
+    #exam-question-badge { color: var(--accent-blue); font-size: 0.82rem; font-weight: 600; margin-bottom: 6px; }
+    #exam-question-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 14px; }
+    #exam-question-task { line-height: 1.7; margin-bottom: 16px; font-size: 0.95rem; }
+    #exam-question-task code { background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px; }
+
+    .editor-container {
+      display: flex; position: relative; margin-bottom: 16px;
+      border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden;
+      background: #050709; min-height: 220px;
+    }
+    .editor-gutter {
+      width: 40px; padding: 14px 0; display: flex; flex-direction: column; align-items: flex-end;
+      padding-right: 10px; color: var(--text-secondary); font-family: 'SF Mono', Monaco, monospace;
+      font-size: 0.8rem; line-height: 1.6; user-select: none; border-right: 1px solid var(--border-color);
+    }
+    #editor-textarea {
+      flex: 1; width: 100%; background: transparent; color: #e5e7eb;
+      border: none; outline: none; padding: 14px;
+      font-family: 'SF Mono', Monaco, monospace; font-size: 0.88rem; line-height: 1.6;
+      resize: vertical; position: relative; z-index: 1; white-space: pre; overflow: auto;
+    }
+    #editor-textarea.has-syntax-highlight { color: transparent; caret-color: #e5e7eb; }
+    .editor-highlight-layer {
+      position: absolute; top: 0; left: 41px; right: 0; bottom: 0; margin: 0; padding: 14px;
+      font-family: 'SF Mono', Monaco, monospace; font-size: 0.88rem; line-height: 1.6;
+      white-space: pre; overflow: hidden; pointer-events: none; z-index: 0; color: #e5e7eb;
+    }
+    .tok-comment { color: var(--text-secondary); font-style: italic; }
+    .tok-string { color: var(--accent-orange); }
+    .tok-number { color: #c084fc; }
+    .tok-keyword { color: var(--accent-blue); font-weight: 600; }
+    .exam-nav-buttons { display: flex; justify-content: space-between; gap: 10px; }
+
+    .exam-score-big { font-size: 3rem; font-weight: 800; text-align: center; }
+    .exam-score-percent { text-align: center; color: var(--text-secondary); margin-bottom: 8px; }
+    .exam-timeup-note { text-align: center; color: var(--accent-orange); font-size: 0.9rem; margin-top: 8px; }
+
+    .exam-result-item {
+      border: 1px solid var(--border-color); border-radius: 12px; padding: 16px 18px; margin-bottom: 12px;
+    }
+    .exam-result-pass { border-left: 3px solid var(--accent-emerald); }
+    .exam-result-fail { border-left: 3px solid var(--accent-red); }
+    .exam-result-header {
+      display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+      font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 6px;
+    }
+    .exam-result-status { margin-left: auto; font-weight: 700; }
+    .exam-result-pass .exam-result-status { color: var(--accent-emerald); }
+    .exam-result-fail .exam-result-status { color: var(--accent-red); }
+    .exam-result-title { font-weight: 600; margin-bottom: 8px; }
+    .exam-result-error {
+      background: rgba(239, 68, 68, 0.08); border-radius: 8px; padding: 10px 12px;
+      font-size: 0.85rem; white-space: pre-wrap; margin-bottom: 8px; color: #fca5a5;
+    }
+    .exam-result-solution pre {
+      background: #050709; border-radius: 8px; padding: 10px 12px; overflow-x: auto;
+      font-size: 0.82rem; margin-top: 6px;
+    }
+
+    .mode-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
+    .mode-option {
+      display: flex; align-items: center; gap: 10px; flex: 1 1 260px;
+      padding: 12px 16px; border-radius: 10px; background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border-color); cursor: pointer; font-size: 0.92rem;
+    }
+    .mode-option:hover { background: rgba(255,255,255,0.06); }
+    .mode-option:has(input:checked) { border-color: var(--accent-blue); background: rgba(59, 130, 246, 0.1); }
+    .mcq-note {
+      font-size: 0.9rem; line-height: 1.7; color: var(--text-secondary); margin-bottom: 24px;
+      padding: 14px 18px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color);
+    }
+    .mcq-note strong { color: var(--text-primary); }
+
+    #exam-mcq-choices { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .mcq-choice {
+      display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border-radius: 10px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border-color);
+      cursor: pointer; line-height: 1.6; font-size: 0.95rem;
+    }
+    .mcq-choice:hover { background: rgba(255,255,255,0.06); }
+    .mcq-choice:has(input:checked) { border-color: var(--accent-blue); background: rgba(59, 130, 246, 0.1); }
+    .mcq-choice input { margin-top: 5px; flex-shrink: 0; }
+
+    .domain-breakdown { max-width: 560px; margin: 16px auto 4px; font-size: 0.88rem; }
+    .domain-row {
+      display: flex; justify-content: space-between; gap: 16px; padding: 6px 0;
+      border-bottom: 1px solid var(--border-color); color: var(--text-secondary);
+    }
+    .mcq-result-line { font-size: 0.88rem; line-height: 1.6; margin-bottom: 6px; }
+    .mcq-explanation {
+      margin-top: 8px; padding: 10px 12px; border-radius: 8px; font-size: 0.86rem; line-height: 1.7;
+      background: rgba(59, 130, 246, 0.08); color: var(--text-secondary);
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 20px 14px 60px; }
+      .panel { padding: 18px; }
+      /* font-size below 16px makes iOS Safari auto-zoom the page on focus */
+      .config-field input, #editor-textarea {
+        font-size: 16px;
+      }
+      .exam-nav-buttons {
+        flex-wrap: wrap;
+      }
+      .exam-nav-buttons .btn {
+        padding: 10px 14px;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a href="../index.html" class="back-link">← กลับหน้าหลัก</a>
+    <h1>🎯 Mixed Mock Exam</h1>
+    <p class="subtitle">สุ่มโจทย์ผสมจากทุกหมวดเนื้อหา จับเวลาจริง ให้บรรยากาศใกล้เคียงการทดสอบจริงมากขึ้น</p>
+
+    <div class="honesty-note">
+      <strong>ตรงไปตรงมาเรื่องที่ยังไม่ปิด:</strong> โหมดสอบจับเวลานี้ช่วยให้ฝึกภายใต้ความกดดันเรื่องเวลาได้ แต่ยังไม่เท่ากับการสัมภาษณ์งานจริงหรือแบบทดสอบทักษะขององค์กรจริง — คลังโจทย์นี้เป็นแบบฝึกหัดที่ออกแบบมาให้ครอบคลุมหัวข้อ ไม่ใช่ชุดข้อสอบมาตรฐานจากที่ใด และยังไม่ครอบคลุมทุกซีนาริโอที่งานจริงจะเจอ ยังต้องฝึกเขียนโค้ดกับโปรเจกต์จริง/สัมภาษณ์ mock เพิ่มก่อนมั่นใจว่าพร้อมสมัครงาน QA Automation จริง
+    </div>
+
+    <!-- SETUP SCREEN -->
+    <div id="exam-setup-screen" class="panel">
+      <h2>เลือกรูปแบบข้อสอบ</h2>
+      <div class="mode-row">
+        <label class="mode-option">
+          <input type="radio" name="exam-mode" value="mcq" checked>
+          <span>MCQ — ข้อสอบปรนัยสาย Security (ISTQB / Security+)</span>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="exam-mode" value="code">
+          <span>เขียนโค้ด — ฝึกเพิ่มเติม (ไม่บังคับ)</span>
+        </label>
+      </div>
+
+      <div id="code-setup" class="hidden">
+        <h2>เลือกหมวดเนื้อหา (แยกตามประเภท)</h2>
+        <div id="track-checklist" class="track-checklist"></div>
+      </div>
+
+      <div id="mcq-setup">
+        <h2>เลือกคลังข้อสอบ MCQ</h2>
+        <div class="mode-row">
+          <label class="mode-option">
+            <input type="radio" name="mcq-bank" value="istqb-ctsec" checked>
+            <span>ISTQB Security Tester (CT-SEC)</span>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="mcq-bank" value="istqb-ctsta">
+            <span>ISTQB Security Test Analyst (CT-STA)</span>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="mcq-bank" value="istqb-ctste">
+            <span>ISTQB Security Test Engineer (CT-STE)</span>
+          </label>
+          <label class="mode-option">
+            <input type="radio" name="mcq-bank" value="security-plus">
+            <span>CompTIA Security+ (SY0-701)</span>
+          </label>
+        </div>
+        <div id="mcq-note-istqb-ctsec" class="mcq-note">
+          <strong>ข้อสอบ MCQ สไตล์ ISTQB CT-SEC (Advanced Security Tester)</strong> มีคลัง <span id="mcq-bank-count-istqb-ctsec">0</span> ข้อ ครอบคลุม 9 chapter
+          สุ่มตามสัดส่วนน้ำหนักข้อสอบจริง (4 / 6 / 6 / 8 / 8 / 5 / 3 / 3 / 2 ข้อ) ทุกข้อเป็นแบบเลือก 1 คำตอบ 4 ตัวเลือก
+          (ค่าเริ่มต้น 45 ข้อ / 120 นาที) หลังส่งจะเห็นเฉลยพร้อมคำอธิบายและคะแนนแยกตาม chapter — เป็นข้อสอบฝึกที่เขียนขึ้นเอง ไม่ใช่ข้อสอบจริง
+          (หมายเหตุ: ISTQB จะเปิดสอบ CT-SEC ภาษาอังกฤษถึง 10 พ.ย. 2027)
+        </div>
+        <div id="mcq-note-istqb-ctsta" class="mcq-note hidden">
+          <strong>ข้อสอบ MCQ สไตล์ ISTQB CT-STA (Security Test Analyst v1.0)</strong> มีคลัง <span id="mcq-bank-count-istqb-ctsta">0</span> ข้อ ครอบคลุม 6 chapter
+          สุ่มตามสัดส่วนน้ำหนักข้อสอบจริง (6 / 6 / 10 / 6 / 7 / 5 ข้อ) มีทั้งแบบเลือก 1 คำตอบ (4 ตัวเลือก) และเลือก 2 คำตอบ (5 ตัวเลือก)
+          (ค่าเริ่มต้น 40 ข้อ / 90 นาที) หลังส่งจะเห็นเฉลยพร้อมคำอธิบายและคะแนนแยกตาม chapter — เป็นข้อสอบฝึกที่เขียนขึ้นเอง ไม่ใช่ข้อสอบจริง
+        </div>
+        <div id="mcq-note-istqb-ctste" class="mcq-note hidden">
+          <strong>ข้อสอบ MCQ สไตล์ ISTQB CT-STE (Security Test Engineer v1.0.1)</strong> มีคลัง <span id="mcq-bank-count-istqb-ctste">0</span> ข้อ ครอบคลุม 9 chapter
+          สุ่มตามสัดส่วนน้ำหนักข้อสอบจริง (6 / 7 / 5 / 4 / 4 / 4 / 4 / 3 / 3 ข้อ) มีทั้งแบบเลือก 1 คำตอบ (4 ตัวเลือก) และเลือก 2 คำตอบ (5 ตัวเลือก)
+          (ค่าเริ่มต้น 40 ข้อ / 75 นาที) หลังส่งจะเห็นเฉลยพร้อมคำอธิบายและคะแนนแยกตาม chapter — เป็นข้อสอบฝึกที่เขียนขึ้นเอง ไม่ใช่ข้อสอบจริง
+        </div>
+        <div id="mcq-note-security-plus" class="mcq-note hidden">
+          <strong>ข้อสอบ MCQ สไตล์ Security+</strong> มีคลัง <span id="mcq-bank-count-security-plus">0</span> ข้อ ครอบคลุม 5 domain
+          สุ่มตามสัดส่วนน้ำหนักข้อสอบจริง (12 / 22 / 18 / 28 / 20 %) มีทั้งเลือก 1 คำตอบและ "เลือก 2 ข้อ"
+          (ต้องถูกครบทุกข้อจึงได้คะแนน) ลำดับตัวเลือกสลับทุกครั้ง และหลังส่งจะเห็นเฉลยพร้อมคำอธิบายทุกข้อ
+          พร้อมคะแนนแยกตาม domain — เป็นข้อสอบฝึกที่เขียนขึ้นเอง ไม่ใช่ข้อสอบจริง และไม่รับประกันผลสอบ
+        </div>
+      </div>
+
+      <div class="config-row">
+        <div class="config-field">
+          <label for="question-count">จำนวนข้อ</label>
+          <input type="number" id="question-count" value="20" min="1" max="164">
+        </div>
+        <div class="config-field">
+          <label for="time-limit">เวลา (นาที)</label>
+          <input type="number" id="time-limit" value="30" min="1" max="180">
+        </div>
+      </div>
+
+      <button id="start-exam-btn" class="btn">เริ่มทำข้อสอบ →</button>
+    </div>
+
+    <!-- EXAM RUNNER SCREEN -->
+    <div id="exam-runner-screen" class="panel hidden">
+      <div class="exam-topbar">
+        <span id="exam-timer">30:00</span>
+        <span id="exam-progress-label">ข้อ 1 / 20</span>
+      </div>
+      <div id="exam-question-nav"></div>
+
+      <div id="exam-question-badge"></div>
+      <div id="exam-question-title"></div>
+      <div id="exam-question-task"></div>
+      <div class="editor-container" id="exam-editor-container">
+        <div class="editor-gutter" id="editor-gutter"></div>
+        <textarea id="editor-textarea" spellcheck="false" autocomplete="off" wrap="off"></textarea>
+      </div>
+      <div id="exam-mcq-choices" class="hidden"></div>
+
+      <div class="exam-nav-buttons">
+        <div style="display:flex; gap:10px;">
+          <button id="exam-prev-btn" class="btn btn-secondary" onclick="goPrev()">← ข้อก่อนหน้า</button>
+          <button id="exam-next-btn" class="btn btn-secondary" onclick="goNext()">ข้อถัดไป →</button>
+        </div>
+        <button class="btn btn-danger" onclick="confirmSubmitExam()">ส่งคำตอบ</button>
+      </div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div id="exam-results-screen" class="panel hidden">
+      <div id="exam-results-summary"></div>
+      <div style="margin: 20px 0;">
+        <button class="btn" onclick="resetExam()">ทำข้อสอบชุดใหม่</button>
+      </div>
+      <div id="exam-results-breakdown"></div>
+    </div>
+  </div>
+
+  <!-- Every track's course.js, loaded before exam-engine.js — each registers itself into
+       window.QA_TRACKS (see the IIFE wrapper + registry line at the bottom of each course.js).
+       Order doesn't matter for correctness (each track is its own closure now), kept
+       alphabetical-ish to match the hub page's card order. -->
+  <script src="../Playwright/course.js"></script>
+  <script src="../API-Testing/course.js"></script>
+  <script src="../Robot-Framework/course.js"></script>
+  <script src="../Performance-Testing/course.js"></script>
+  <script src="../DB-Design-SQL/course.js"></script>
+  <script src="../CLI-Essentials/course.js"></script>
+  <script src="../Modern-CLI-Tools/course.js"></script>
+  <script src="../Security-Testing/course.js"></script>
+  <script src="../CI-CD-Pipeline/course.js"></script>
+  <script src="../OOP-Fundamentals/course.js"></script>
+  <script src="../Data-Structures-Algorithms/course.js"></script>
+  <script src="../Tech-Builder/course.js"></script>
+  <!-- DB-Design-SQL's validate() runs real SQL via AlaSQL — same CDN version as its standalone page -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/alasql/4.6.4/alasql.min.js"></script>
+
+  <!-- Same editor conveniences (autocomplete, auto-close pairs, smart-enter, tab-indent,
+       dedent-on-close, comment-toggle, syntax highlight) as every per-track sandbox page.
+       Every course.js above just finished overwriting window.TAB_WIDTH/PREFIX/LESSONS with
+       its own values (last one loaded wins) - explicitly pin TAB_WIDTH before engine.js
+       needs it, since exam-engine.js has no course.js of its own to source it from.
+       engine.js's own window.onload=initApp is intentionally never allowed to run here
+       (it assumes a single-track LESSONS array that doesn't exist on this page) - it gets
+       overwritten below by exam-engine.js's window.onload=initExamPage, which is fine since
+       we only need engine.js's keydown-handling functions, not its lesson-rendering ones. -->
+  <script>window.TAB_WIDTH = 2;</script>
+  <script src="../shared/engine.js"></script>
+  <script src="../shared/editor-autocomplete.js"></script>
+  <script src="../shared/editor-enhancements.js"></script>
+  <script src="../shared/editor-highlight.js"></script>
+  <!-- MCQ mode: pure sampling/grading logic + question banks (read by exam-engine.js through
+       window.McqLogic / window.MCQ_BANKS). -->
+  <script src="mcq-logic.js"></script>
+  <script src="istqb-ctsec-mcq.js"></script>
+  <script src="istqb-ctsta-mcq.js"></script>
+  <script src="istqb-ctste-mcq.js"></script>
+  <script src="security-plus-mcq.js"></script>
+  <script src="../shared/exam-engine.js"></script>
+</body>
+</html>
