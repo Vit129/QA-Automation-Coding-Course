@@ -168,7 +168,7 @@ publish_candidate() {
     baseline_build="$(git show "${tag}:version.json" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(String(JSON.parse(s).version)))')"
     (( build > baseline_build )) || { echo "Build $build is not newer than the last released build $baseline_build." >&2; exit 1; }
     if [[ "$mode" == "resume" ]]; then git push origin HEAD; fi
-    bash scripts/verify-pages-deploy.sh "$head_sha"
+    bash scripts/deploy-pages.sh
     return
   fi
 
@@ -188,7 +188,7 @@ publish_candidate() {
       exit 1
     fi
   fi
-  bash scripts/verify-pages-deploy.sh "$head_sha"
+  bash scripts/deploy-pages.sh
   echo "Released and deployed $tag (build $build)."
 }
 
