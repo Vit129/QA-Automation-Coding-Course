@@ -10,6 +10,7 @@
     "preview": "npm run build && python3 -m http.server 4173 --directory dist --bind 127.0.0.1",
     "release:check": "node scripts/check-version.mjs && npm test && npm run build",
     "start": "npm run dev",
+    "deploy": "bash scripts/deploy-pages.sh",
     "release": "bash scripts/release.sh",
     "ship": "bash scripts/release-cycle.sh"
   },

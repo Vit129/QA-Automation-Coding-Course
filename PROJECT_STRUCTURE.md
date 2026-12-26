@@ -43,7 +43,7 @@
 │   ├── set-release-version.mjs
 │   ├── release.sh
 │   ├── release-cycle.sh
-│   └── verify-pages-deploy.sh
+│   └── deploy-pages.sh
 ├── playwright.config.mjs       # Playwright headless Chromium config (serves dist/ via webServer)
 ├── tests/                      # Node.js test suites & Playwright web E2E
 │   ├── selftest.mjs            # Lesson solution-pass / template-fail harness (17/17 tracks)
