@@ -52,7 +52,7 @@ function showTrackCertificate(trackTitle) {
         <p style="font-size:13px;opacity:.7;margin:0 0 20px;">${LESSONS.length} บทเรียน ครบทุกบทแล้ว! · ${new Date().toLocaleDateString('th-TH')}</p>
       </div>
       <div style="display:flex;gap:8px;">
-        <button id="cert-download-btn" style="background:#fff;color:#f59e0b;border:2px solid #f59e0b;border-radius:6px;padding:10px 20px;font-weight:600;cursor:pointer;">📥 ดาวน์โหลด</button>
+        <button id="cert-download-btn" style="background:#fff;color:#b45309;border:2px solid #b45309;border-radius:6px;padding:10px 20px;font-weight:600;cursor:pointer;">📥 ดาวน์โหลด</button>
         <button id="cert-close-btn" style="background:#f59e0b;color:#1a1a2e;border:none;border-radius:6px;padding:10px 24px;font-weight:600;cursor:pointer;">เก็บใบประกาศ 🎉</button>
       </div>
     </div>
