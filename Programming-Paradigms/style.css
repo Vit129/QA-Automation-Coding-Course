@@ -259,12 +259,12 @@ body {
 }
 
 .btn-primary {
-  background-color: var(--accent-blue);
-  color: #0a0d14;
+  background-color: #2563eb;
+  color: #ffffff;
 }
 
 .btn-primary:hover {
-  background-color: #60a5fa;
+  background-color: #1d4ed8;
   box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
 }
 
